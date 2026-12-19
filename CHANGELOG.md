@@ -25,6 +25,12 @@
   Operators can disable automatic emergency shutdown.
 - Expanded the in-game guidebook with construction instructions and reactor operating lessons.
 
+**Performance**
+
+- Devices on the same cable network now share scan results each tick. Fluid ports also reuse reactor section checks.
+- The client batches rotor geometry and reuses calculations for core spheres, particles and shadows.
+- On supported GPUs, automatic exposure reads brightness measurements asynchronously.
+
 ### Русский
 
 **Обновление с 0.1.0-beta.1**
@@ -45,3 +51,11 @@
   III уровень умеет подключать резервное топливо и начинать штатную остановку.
   Оператор может отключить автоматическую остановку при критических отклонениях.
 - В игровом руководстве появились новые инструкции по сборке и уроки по управлению реактором.
+
+**Производительность**
+
+- Устройства одной кабельной сети используют общий результат обхода в пределах тика.
+  Жидкостные порты также используют общие результаты проверки секций реактора.
+- Клиент отрисовывает все грани каждого блока ротора за один вызов и повторно использует
+  результаты расчётов для сфер ядра, частиц и теней.
+- На поддерживаемых видеокартах автоэкспозиция считывает данные о яркости асинхронно.

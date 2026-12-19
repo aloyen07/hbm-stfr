@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "level=1": { "model": "minecraft:stone" },
+    "level=2": { "model": "minecraft:stone" },
+    "level=3": { "model": "minecraft:stone" },
+    "level=4": { "model": "minecraft:stone" },
+    "level=5": { "model": "minecraft:stone" },
+    "level=6": { "model": "minecraft:stone" },
+    "level=7": { "model": "minecraft:stone" },
+    "level=8": { "model": "minecraft:stone" },
+    "level=9": { "model": "minecraft:stone" },
+    "level=10": { "model": "minecraft:stone" },
+    "level=11": { "model": "minecraft:stone" },
+    "level=12": { "model": "minecraft:stone" },
+    "level=13": { "model": "minecraft:stone" },
+    "level=14": { "model": "minecraft:stone" },
+    "level=15": { "model": "minecraft:stone" }
+  }
+}

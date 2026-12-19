@@ -1,5 +1,9 @@
 import com.gtnewhorizons.retrofuturagradle.mcp.ReobfuscatedJar
 import com.gtnewhorizons.retrofuturagradle.minecraft.RunMinecraftTask
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassVisitor
+import org.objectweb.asm.MethodVisitor
+import org.objectweb.asm.Opcodes
 
 plugins {
     id 'java-library'
@@ -216,6 +220,37 @@ tasks.register('verifyJava21Jar') {
     }
 }
 tasks.named('check') { dependsOn('verifyJava21Jar') }
+
+// The dev client accepts MCP names, but Forge requires SRG names in release jars.
+tasks.register('verifyBlockMappings') {
+    group = 'verification'
+    def releases = files(tasks.named('reobfJar', ReobfuscatedJar).flatMap { it.archiveFile },
+            java21Release.flatMap { it.archiveFile })
+    inputs.files(releases)
+    doLast {
+        releases.each { archive ->
+            new java.util.zip.ZipFile(archive).withCloseable { zip ->
+                zip.entries().each { entry ->
+                    if (!entry.name.startsWith('fun/aloyenz/stfr/') || !entry.name.endsWith('.class')) return
+                    def reader = zip.getInputStream(entry).withCloseable { new ClassReader(it) }
+                    reader.accept(new ClassVisitor(Opcodes.ASM9) {
+                        @Override
+                        MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
+                            return new MethodVisitor(Opcodes.ASM9) {
+                                @Override
+                                void visitMethodInsn(int opcode, String owner, String method, String descriptor, boolean itf) {
+                                    if (method == 'setTranslationKey' && descriptor == '(Ljava/lang/String;)Lnet/minecraft/block/Block;')
+                                        throw new GradleException("Unmapped Block.setTranslationKey in ${archive.name}!${entry.name}")
+                                }
+                            }
+                        }
+                    }, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES)
+                }
+            }
+        }
+    }
+}
+tasks.named('check') { dependsOn('verifyBlockMappings') }
 
 tasks.register('ignitionMatrix', Test) {
     group = 'verification'

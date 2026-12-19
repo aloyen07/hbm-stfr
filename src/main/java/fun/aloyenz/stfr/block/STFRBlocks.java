@@ -179,6 +179,8 @@ public final class STFRBlocks {
         event.getRegistry().registerAll(ALL);
         StfrFluids.init();
         YARONITE = new BlockYaronite(StfrFluids.YARONITE.getFF());
+        // Use Block as the bytecode owner so reobfuscation can resolve the inherited Minecraft method.
+        YARONITE.setTranslationKey(Tags.MODID + ".yaronite");
         event.getRegistry().register(YARONITE);
     }
 

@@ -12,6 +12,5 @@ public final class BlockYaronite extends BlockFluidClassic {
     public BlockYaronite(Fluid fluid) {
         super(fluid, Material.WATER);
         setRegistryName(Tags.MODID, "yaronite");
-        setTranslationKey(Tags.MODID + ".yaronite");
     }
 }
