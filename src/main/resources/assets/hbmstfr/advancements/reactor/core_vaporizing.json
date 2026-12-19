@@ -1,0 +1,22 @@
+{
+  "parent": "hbmstfr:reactor/turbine_overheat",
+  "display": {
+    "icon": {
+      "item": "hbmstfr:stfr_vaporizing_lens"
+    },
+    "title": {
+      "translate": "advancement.hbmstfr.core_vaporizing.title"
+    },
+    "description": {
+      "translate": "advancement.hbmstfr.core_vaporizing.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "event": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

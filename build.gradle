@@ -3,6 +3,7 @@ import com.gtnewhorizons.retrofuturagradle.minecraft.RunMinecraftTask
 
 plugins {
     id 'java-library'
+    id 'com.diffplug.spotless' version '8.12.0'
     id 'com.gtnewhorizons.retrofuturagradle' version '1.4.9'
     id 'xyz.wagyourtail.jvmdowngrader' version '1.3.6'
 }
@@ -23,6 +24,13 @@ minecraft {
     injectedTags.put('MODID', 'hbmstfr')
     injectedTags.put('VERSION', project.version.toString())
     extraRunJvmArguments.add('-Xmx4G')
+    if (project.hasProperty("simulatorScreenshots")) {
+        if (project.hasProperty("simulatorTestWorld")) extraRunJvmArguments.add("-Dfunbook.testWorld=true")
+        extraRunJvmArguments.add("-Dfunbook.simulator=" + file("build/funbook/simulator").absolutePath)
+    }
+    if (project.hasProperty("funbookScreenshots")) {
+        extraRunJvmArguments.add("-Dfunbook.capture=" + file("build/funbook/screenshots").absolutePath)
+    }
     extraRunJvmArguments.add('-Dfml.coreMods.load=fun.aloyenz.stfr.core.StfrCorePlugin')
     // Netty's native epoll transport crashes in the Linux loader with some Java 8 builds.
     // Use the pure-Java NIO transport for development client/server runs instead.
@@ -48,7 +56,7 @@ apply from: 'repositories.gradle'
 apply from: 'dependencies.gradle'
 
 def distributionNotices = fileTree(projectDir) {
-    include 'LICENSE', 'NOTICE', 'CREDITS', 'THIRD_PARTY_NOTICES', 'LICENSES/**'
+    include 'CHANGELOG.md', 'LICENSE', 'NOTICE', 'CREDITS', 'THIRD_PARTY_NOTICES', 'LICENSES/**'
 }
 
 processResources {
@@ -153,10 +161,10 @@ tasks.register('verifyDistributionNotices') {
     def java21Jar = java21Release.flatMap { it.archiveFile }
     inputs.files(runtimeJar, java21Jar, sourceJar)
     doLast {
-        ['LICENSE', 'NOTICE', 'CREDITS', 'THIRD_PARTY_NOTICES',
+        ['CHANGELOG.md', 'LICENSE', 'NOTICE', 'CREDITS', 'THIRD_PARTY_NOTICES',
          'LICENSES/JvmDowngrader-LGPL-2.1.txt', 'LICENSES/Gradle-Apache-2.0.txt',
          'LICENSES/HBM-GPL-3.0.txt', 'LICENSES/HBM-LGPL-3.0.txt'].each { name ->
-            if (!file(name).isFile()) throw new GradleException("Missing distribution notice: ${name}")
+            if (!file(name).isFile()) throw new GradleException("Missing distribution file: ${name}")
         }
         [runtimeJar.get().asFile, java21Jar.get().asFile, sourceJar.get().asFile].each { archive ->
             new java.util.zip.ZipFile(archive).withCloseable { zip ->
@@ -208,3 +216,115 @@ tasks.register('verifyJava21Jar') {
     }
 }
 tasks.named('check') { dependsOn('verifyJava21Jar') }
+
+tasks.register('ignitionMatrix', Test) {
+    group = 'verification'
+    description = 'Print startup results for every single substance and unordered fuel pair.'
+    dependsOn tasks.named('testClasses')
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    include '**/StfrIgnitionMatrixTest.class'
+    testLogging.showStandardStreams = true
+    outputs.upToDateWhen { false }
+}
+
+tasks.register('coolingMatrix', Test) {
+    group = 'verification'
+    description = 'Sweep composite reactor cooling and write build/reports/cooling-matrix.csv.'
+    dependsOn tasks.named('testClasses')
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    include '**/StfrCoolingMatrixTest.class'
+    def longRun = project.hasProperty('coolingLong')
+    def report = layout.buildDirectory.file(longRun ? 'reports/cooling-long.csv' : 'reports/cooling-matrix.csv')
+    outputs.file(report)
+    systemProperty 'stfr.coolingReport', report.get().asFile
+    systemProperty 'stfr.coolingLong', longRun
+    maxHeapSize = '1g'
+    outputs.upToDateWhen { false }
+}
+
+tasks.register('fuelSurvey', Test) {
+    group = 'verification'
+    description = 'Search online composite fuel settings independently of the D-D control.'
+    dependsOn tasks.named('testClasses')
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    include '**/StfrFuelSurveyTest.class'
+    def report = layout.buildDirectory.dir('reports/fuel-survey')
+    outputs.dir(report)
+    systemProperty 'stfr.fuelSurvey', report.get().asFile
+    maxHeapSize = '1g'
+    outputs.upToDateWhen { false }
+}
+
+// Private standalone dependency. Never put Gson classes on Forge's classpath.
+configurations { workspaceJson }
+dependencies { workspaceJson 'com.google.code.gson:gson:2.10.1' }
+processResources {
+    from(configurations.workspaceJson) {
+        into 'META-INF/stfr'
+        rename { 'json.bin' }
+    }
+}
+
+tasks.named('test') {
+    systemProperty 'stfr.traceFixture', layout.buildDirectory.dir('workspace-trace').get().asFile
+    outputs.dir(layout.buildDirectory.dir('workspace-trace'))
+}
+
+// Launch exactly the distributed artifact, with no Minecraft or development classpath.
+['8':tasks.named('reobfJar'), '21':java21Release].each { version, archive ->
+    def smoke = tasks.register("workspaceJava${version}", JavaExec) {
+        group = 'verification'
+        dependsOn archive
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(version as int) }
+        classpath = files(archive.flatMap { it.archiveFile })
+        mainClass = 'fun.aloyenz.stfr.ai.workspace.WorkspaceMain'
+        args '--mode', 'verify'
+    }
+    def replay = tasks.register("workspaceReplayJava${version}", JavaExec) {
+        group = 'verification'
+        dependsOn archive, tasks.named('test')
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(version as int) }
+        classpath = files(archive.flatMap { it.archiveFile })
+        mainClass = 'fun.aloyenz.stfr.ai.workspace.WorkspaceMain'
+        args '--mode', 'replay', '--trace', layout.buildDirectory.file('workspace-trace/physics.bin').get().asFile
+    }
+    tasks.named('check') { dependsOn smoke, replay }
+}
+
+// Small standalone Java 21 artifact for the training scripts, without game assets.
+def workspaceJar = tasks.register('workspaceJar', Jar) {
+    group = 'build'
+    description = 'Package the Java 21 training workspace and its physics catalog.'
+    dependsOn tasks.named('classes')
+    archiveFileName = 'stfr-workspace-21.jar'
+    destinationDirectory = layout.buildDirectory.dir('workspace')
+    from(sourceSets.main.output) {
+        include 'fun/aloyenz/stfr/**', 'META-INF/stfr/json.bin',
+                'assets/hbmstfr/presets/**', 'assets/hbmstfr/config/**',
+                'CHANGELOG.md', 'LICENSE', 'NOTICE', 'CREDITS', 'THIRD_PARTY_NOTICES', 'LICENSES/**'
+    }
+    manifest.attributes('Main-Class': 'fun.aloyenz.stfr.ai.workspace.WorkspaceMain')
+}
+tasks.named('assemble') { dependsOn workspaceJar }
+
+spotless {
+    encoding 'UTF-8'
+    lineEndings = 'UNIX'
+    java {
+        target 'src/*/java/**/*.java'
+        removeUnusedImports()
+        importOrder('\\#', 'java', 'javax', '', 'fun.aloyenz.stfr')
+        eclipse('4.35').configFile('gradle/eclipse-formatter.xml')
+        // JDT skips first-member spacing for empty bodies and some records and enums.
+        def modifiers = /(?:(?:public|private|protected|static|final|abstract|sealed|non-sealed|strictfp) +)*/
+        def typeHeader = /(?:class|@?interface|enum|record) +\w+[^{};]*\{/
+        replaceRegex('blank line after type declaration',
+                /(?m)^( *${modifiers}${typeHeader})\n(?!\n)/, '$1\n\n')
+        trimTrailingWhitespace()
+        forbidRegex('line length', /(?m)^.{121,}$/, 'Wrap Java lines at 120 characters.')
+        endWithNewline()
+    }
+}

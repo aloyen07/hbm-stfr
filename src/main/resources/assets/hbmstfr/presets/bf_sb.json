@@ -1,0 +1,40 @@
+{
+  "theta": 1.222846865218567,
+  "caseTemperature": 521.3143000665459,
+  "rpm": 99295.1915070974,
+  "coolant": "LEAD",
+  "suppression": 32,
+  "offset": 79,
+  "permeability": 26,
+  "productOut": 0,
+  "core": {
+    "balefire_residue": 12069.315020935464,
+    "balefire": 171586.06959444843,
+    "schrab_residue": 3794.9611900941604,
+    "schrabidium": 158816.57727144446
+  },
+  "casing": {
+    "balefire_residue": 12384.608603508803,
+    "balefire": 179421.0855032214,
+    "schrab_residue": 3889.7291825291304,
+    "schrabidium": 165938.22948198818
+  },
+  "capsules": {
+    "north": {
+      "fuel": "balefire",
+      "input": 31
+    },
+    "south": {
+      "fuel": "balefire",
+      "input": 65
+    },
+    "west": {
+      "fuel": "schrabidium",
+      "input": 44
+    },
+    "east": {
+      "fuel": "schrabidium",
+      "input": 41
+    }
+  }
+}

@@ -16,6 +16,9 @@ __pycache__/
 logs/
 
 # Local references and retired audio experiments.
-/docs/
+/docs/*
 /samples/
 /errs.md
+
+/.stfr-venv
+/.venv/

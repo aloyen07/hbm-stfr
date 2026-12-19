@@ -10,37 +10,38 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
+
 import fun.aloyenz.stfr.StfrConfig;
 
 /** The three concrete blocks use HBM's generic BlockBase, so check their identities. */
 @Mixin(value = BlockBase.class, remap = false)
 public abstract class MixinHbmBlockBaseRadiation extends Block implements IRadResistantBlock {
-	protected MixinHbmBlockBaseRadiation(Material material) {
-		super(material);
-	}
 
-	@Override
-	public boolean isRadResistant(World world, BlockPos pos) {
-		return StfrConfig.radiationResistantConcrete && isConfiguredConcrete();
-	}
+    protected MixinHbmBlockBaseRadiation(Material material) {
+        super(material);
+    }
 
-	private boolean isConfiguredConcrete() {
-		return (Object) this == ModBlocks.concrete
-				|| (Object) this == ModBlocks.concrete_smooth
-				|| (Object) this == ModBlocks.concrete_colored;
-	}
+    @Override
+    public boolean isRadResistant(World world, BlockPos pos) {
+        return StfrConfig.radiationResistantConcrete && isConfiguredConcrete();
+    }
 
-	@Override
-	public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
-		if (StfrConfig.radiationResistantConcrete && isConfiguredConcrete())
-			RadiationSystemNT.markSectionForRebuild(world, pos);
-		super.onBlockAdded(world, pos, state);
-	}
+    private boolean isConfiguredConcrete() {
+        return (Object) this == ModBlocks.concrete || (Object) this == ModBlocks.concrete_smooth
+                || (Object) this == ModBlocks.concrete_colored;
+    }
 
-	@Override
-	public void breakBlock(World world, BlockPos pos, IBlockState state) {
-		if (StfrConfig.radiationResistantConcrete && isConfiguredConcrete())
-			RadiationSystemNT.markSectionForRebuild(world, pos);
-		super.breakBlock(world, pos, state);
-	}
+    @Override
+    public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
+        if (StfrConfig.radiationResistantConcrete && isConfiguredConcrete())
+            RadiationSystemNT.markSectionForRebuild(world, pos);
+        super.onBlockAdded(world, pos, state);
+    }
+
+    @Override
+    public void breakBlock(World world, BlockPos pos, IBlockState state) {
+        if (StfrConfig.radiationResistantConcrete && isConfiguredConcrete())
+            RadiationSystemNT.markSectionForRebuild(world, pos);
+        super.breakBlock(world, pos, state);
+    }
 }

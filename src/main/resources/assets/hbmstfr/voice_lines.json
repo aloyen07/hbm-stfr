@@ -1,4 +1,8 @@
 {
+  "message.hbmstfr.autopilot.blocked": {
+    "ru": "Автопилот не может остановить реактор. Требуется вмешательство оператора.",
+    "en": "The autopilot cannot shut down the reactor. Operator intervention required."
+  },
   "message.hbmstfr.autopilot.crash": {
     "ru": "Автопилот аварийно отключился. Проверьте состояние реактора.",
     "en": "Autopilot disengaged due to an emergency. Check reactor status."
@@ -23,9 +27,29 @@
     "ru": "Включён автопилот третьего уровня.",
     "en": "Autopilot enabled (level 3)"
   },
+  "message.hbmstfr.autopilot.panic": {
+    "ru": "Внимание! Остановка через пять секунд.",
+    "en": "Warning! Shutdown in five seconds."
+  },
+  "message.hbmstfr.autopilot.recovered": {
+    "ru": "Рабочие параметры восстановлены. Автопилот отменил остановку.",
+    "en": "Operating conditions have recovered. The autopilot has cancelled shutdown."
+  },
+  "message.hbmstfr.autopilot.resources": {
+    "ru": "Недостаточно ресурсов для продолжения работы. Автопилот подготавливает реактор к остановке.",
+    "en": "Insufficient resources to continue operation. The autopilot is preparing the reactor for shutdown."
+  },
+  "message.hbmstfr.autopilot.stable": {
+    "ru": "Автопилот стабилизировал рабочий режим.",
+    "en": "The autopilot has stabilized reactor operation."
+  },
   "message.hbmstfr.autopilot.stopping": {
     "ru": "Автопилот останавливает реактор",
     "en": "Autopilot is shutting down the reactor"
+  },
+  "message.hbmstfr.autopilot.unload": {
+    "ru": "Автопилот снижает нагрузку на щит для остановки реактора.",
+    "en": "The autopilot is reducing shield stress to shut down the reactor."
   },
   "message.hbmstfr.failure.case_breach": {
     "ru": "ПРОРЫВ КОРПУСА! Нарушена целостность реактора!",
@@ -435,6 +459,14 @@
     "ru": "Термоядерный розжиг подтверждён. Плазменное ядро сформировано.",
     "en": "Fusion ignition confirmed. Plasma core established."
   },
+  "message.hbmstfr.reactor.start.ignition_check": {
+    "ru": "Импульс розжига завершён. Проверка реакции ядра.",
+    "en": "Ignition pulse complete. Monitoring core reaction."
+  },
+  "message.hbmstfr.reactor.start.ignition_failed": {
+    "ru": "Розжиг ядра не удался. Запущен останов реактора.",
+    "en": "Core ignition failed. Initiating reactor shutdown."
+  },
   "message.hbmstfr.reactor.start.injecting": {
     "ru": "Начинается впрыск топлива.",
     "en": "Fuel injection commencing."
@@ -570,6 +602,14 @@
   "message.hbmstfr.reactor.warn.yaronite_core_high": {
     "ru": "Яронит задерживается в ядре. Проверьте вывод через порт.",
     "en": "Yaronite is accumulating in the core. Check product output from the port."
+  },
+  "message.hbmstfr.scene.core_vaporizing.evacuate": {
+    "ru": "Реактор будет уничтожен из-за колоссальной нагрузки турбин. Всем немедленно эвакуироваться: ожидается сильное радиационное загрязнение и сильный удар давлением.",
+    "en": "The reactor will be destroyed by extreme turbine loads. Evacuate immediately. Severe radioactive contamination and a powerful pressure wave are expected."
+  },
+  "message.hbmstfr.scene.core_vaporizing.start": {
+    "ru": "Начат протокол испарения ядра. Усиливаем проекцию испаряющего щита.",
+    "en": "Core vaporization protocol initiated. Strengthening the vaporization shield."
   },
   "message.hbmstfr.scene.manual_restabilization.3610": {
     "ru": "До отказа вспомогательного щита: пять секунд.",
@@ -878,5 +918,49 @@
   "message.hbmstfr.scene.stfr.underload.system_damage": {
     "ru": "Значительные повреждения систем! Не удаётся получить параметры ядра.",
     "en": "Major System Damage! Unable To Retrieve Reactor Core Vitals"
+  },
+  "message.hbmstfr.scene.turbine_overheat.backup_online": {
+    "ru": "Резервные системы подключены. Попытка стабилизации турбин.",
+    "en": "Backup systems online. Attempting turbine stabilization."
+  },
+  "message.hbmstfr.scene.turbine_overheat.connect_backup": {
+    "ru": "Подключаем резервные системы удержания ядра.",
+    "en": "Connecting backup core containment systems."
+  },
+  "message.hbmstfr.scene.turbine_overheat.diameter": {
+    "ru": "Диаметр ядра увеличивается. Расширение необратимо.",
+    "en": "Core diameter is increasing. Expansion is irreversible."
+  },
+  "message.hbmstfr.scene.turbine_overheat.evacuate": {
+    "ru": "Полный отказ стабилизаторов. Всем немедленно эвакуироваться.",
+    "en": "Total stabilizer failure. All personnel evacuate immediately."
+  },
+  "message.hbmstfr.scene.turbine_overheat.lockout_30": {
+    "ru": "Тридцать секунд.",
+    "en": "Thirty seconds."
+  },
+  "message.hbmstfr.scene.turbine_overheat.lockout_60": {
+    "ru": "Шестьдесят секунд.",
+    "en": "Sixty seconds."
+  },
+  "message.hbmstfr.scene.turbine_overheat.lockout_90": {
+    "ru": "Девяносто секунд.",
+    "en": "Ninety seconds."
+  },
+  "message.hbmstfr.scene.turbine_overheat.pressure": {
+    "ru": "Давление ядра быстро растёт из-за асимметрии стабилизации.",
+    "en": "Core pressure is rising rapidly due to asymmetric stabilization."
+  },
+  "message.hbmstfr.scene.turbine_overheat.stabilizers_failed": {
+    "ru": "Критический отказ стабилизаторов. Управление ядром недоступно.",
+    "en": "Critical stabilizer failure. Core controls unavailable."
+  },
+  "message.hbmstfr.scene.turbine_overheat.turbines_failed": {
+    "ru": "Все турбины критически повреждены. Ядро удерживается аварийной системой. Ищем способ стабилизации.",
+    "en": "All turbines critically damaged. Emergency containment is active. Searching for stabilization options."
+  },
+  "message.hbmstfr.scene.turbine_overheat.unstable": {
+    "ru": "Обнаружена критическая нестабильность ядра.",
+    "en": "Critical core instability detected."
   }
 }

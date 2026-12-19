@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "primary": {
+    "maxHeatRemovalPerTick": 210000,
+    "heatPerMb": 67,
+    "boilingTemperature": 100,
+    "transferDivisor": 420
+  },
+  "compositeTransferExponent": 1,
+  "leakMbPerTick": 100,
+  "ambientTemperature": 20,
+  "heaterHePerTick": 40000,
+  "holdHePerTick": 4000,
+  "drainHePerHeat": 10,
+  "secondary": [
+    {
+      "fluid": "COOLANT", "enabled": true,
+      "maxHeatRemovalPerTick": 105000, "heatPerMb": 300,
+      "circulationTicks": 40, "pumpHePerTick": 5000,
+      "freezingTemperature": -40, "freezeTicks": 1200, "thawTicks": 400,
+      "fullPowerTemperature": 950
+    },
+    {
+      "fluid": "PERFLUOROMETHYL", "enabled": true,
+      "maxHeatRemovalPerTick": 168000, "heatPerMb": 300,
+      "circulationTicks": 10, "pumpHePerTick": 9000,
+      "freezingTemperature": -100, "freezeTicks": 1200, "thawTicks": 400,
+      "fullPowerTemperature": 950
+    },
+    {
+      "fluid": "SODIUM", "enabled": true,
+      "maxHeatRemovalPerTick": 420000, "heatPerMb": 400,
+      "circulationTicks": 60, "pumpHePerTick": 20000,
+      "freezingTemperature": 98, "freezeTicks": 2400, "thawTicks": 600,
+      "fullPowerTemperature": 950
+    },
+    {
+      "fluid": "LEAD", "enabled": true,
+      "maxHeatRemovalPerTick": 630000, "heatPerMb": 800,
+      "circulationTicks": 200, "pumpHePerTick": 40000,
+      "freezingTemperature": 327, "freezeTicks": 1200, "thawTicks": 900,
+      "fullPowerTemperature": 950
+    }
+  ]
+}

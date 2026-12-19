@@ -53,3 +53,7 @@ compatibility code, third-party music or upstream-derived assets.
    RetroFuturaGradle retain their own upstream licenses. They are resolved
    separately by the build; their presence as dependencies does not place
    them under HBM:STFR's project license.
+
+Google Gson 2.10.1 (embedded for the standalone STFR workspace)
+Copyright Google Inc. https://github.com/google/gson
+Licensed under Apache License 2.0, reproduced in LICENSES/Gradle-Apache-2.0.txt.

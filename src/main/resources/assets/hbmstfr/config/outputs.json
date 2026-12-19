@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "outputs": {
+    "DEUTERIUM": {
+      "source": "substance.amount",
+      "substance": "deuterium",
+      "region": "core",
+      "format": "compact",
+      "unit": "μ",
+      "precision": 2
+    },
+    "DT_POWER": {
+      "source": "reaction.power",
+      "reaction": "dt_fusion",
+      "region": "core",
+      "format": "compact",
+      "unit": "HE/t",
+      "precision": 2
+    },
+    "NEUTRONS": {
+      "source": "neutron.amount",
+      "region": "core",
+      "format": "compact",
+      "unit": "μ",
+      "precision": 2
+    }
+  }
+}

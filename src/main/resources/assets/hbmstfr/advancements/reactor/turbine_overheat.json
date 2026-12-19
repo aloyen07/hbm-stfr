@@ -1,0 +1,22 @@
+{
+  "parent": "hbmstfr:reactor/root",
+  "display": {
+    "icon": {
+      "item": "minecraft:magma_cream"
+    },
+    "title": {
+      "translate": "advancement.hbmstfr.turbine_overheat.title"
+    },
+    "description": {
+      "translate": "advancement.hbmstfr.turbine_overheat.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "event": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

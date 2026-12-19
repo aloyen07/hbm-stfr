@@ -1,0 +1,41 @@
+{
+  "seed": 1,
+  "theta": 2.8,
+  "caseTemperature": 450,
+  "rpm": 120000,
+  "coverage": 1,
+  "stabilizers": 6,
+  "coolant": "LEAD",
+  "suppression": 50,
+  "offset": 60,
+  "permeability": 28,
+  "vent": 100,
+  "flow": 100,
+  "core": {
+    "hydrogen": 75000,
+    "boron11": 75000
+  },
+  "capsules": {
+    "north": {
+      "fuel": "hydrogen",
+      "amount": 100000,
+      "input": 28
+    },
+    "south": {
+      "fuel": "boron11",
+      "amount": 100000,
+      "input": 28
+    },
+    "west": {
+      "fuel": "hydrogen",
+      "amount": 100000,
+      "input": 28
+    },
+    "east": {
+      "fuel": "boron11",
+      "amount": 100000,
+      "input": 28
+    }
+  },
+  "events": []
+}

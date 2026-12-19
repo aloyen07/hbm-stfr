@@ -1,0 +1,22 @@
+{
+  "parent": "hbmstfr:reactor/turbine_overheat",
+  "display": {
+    "icon": {
+      "item": "minecraft:tnt"
+    },
+    "title": {
+      "translate": "advancement.hbmstfr.turbine_overheat_detonation.title"
+    },
+    "description": {
+      "translate": "advancement.hbmstfr.turbine_overheat_detonation.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "event": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

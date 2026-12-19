@@ -20,6 +20,48 @@
       "ru": "Автопилот останавливает реактор",
       "en": "Autopilot is shutting down the reactor"
     },
+    "autopilot.stable": {
+      "ru": "Автопилот стабилизировал рабочий режим.",
+      "en": "The autopilot has stabilized reactor operation."
+    },
+    "autopilot.resources": {
+      "ru": "Недостаточно ресурсов для продолжения работы. Автопилот подготавливает реактор к остановке.",
+      "en": "Insufficient resources to continue operation. The autopilot is preparing the reactor for shutdown."
+    },
+    "autopilot.panic": {
+      "voice_overrides": {
+        "ru": {
+          "rate": "+0%",
+          "edge_pitch": "+0Hz"
+        }
+      },
+      "ru": "Внимание! Остановка через пять секунд.",
+      "en": "Warning! Shutdown in five seconds."
+    },
+    "autopilot.unload": {
+      "voice_overrides": {
+        "ru": {
+          "rate": "+0%",
+          "edge_pitch": "+0Hz"
+        }
+      },
+      "ru": "Автопилот снижает нагрузку на щит для остановки реактора.",
+      "en": "The autopilot is reducing shield stress to shut down the reactor."
+    },
+    "autopilot.recovered": {
+      "voice_overrides": {
+        "ru": {
+          "rate": "+0%",
+          "edge_pitch": "+0Hz"
+        }
+      },
+      "ru": "Рабочие параметры восстановлены. Автопилот отменил остановку.",
+      "en": "Operating conditions have recovered. The autopilot has cancelled shutdown."
+    },
+    "autopilot.blocked": {
+      "ru": "Автопилот не может остановить реактор. Требуется вмешательство оператора.",
+      "en": "The autopilot cannot shut down the reactor. Operator intervention required."
+    },
     "failure.case_breach": {
       "ru": "ПРОРЫВ КОРПУСА! Нарушена целостность реактора!",
       "en": "CASE BREACH! Reactor casing ruptured!"
@@ -965,6 +1007,91 @@
       "ru": "Обнаружена потеря устойчивости щита. Стабилизаторы переведены в аварийный режим.",
       "en": "Loss of shield stability detected. Stabilizers switched to emergency operation."
     },
+    "scene.core_vaporizing.start": {
+      "ru": "Начат протокол испарения ядра. Усиливаем проекцию испаряющего щита.",
+      "en": "Core vaporization protocol initiated. Strengthening the vaporization shield.",
+      "speech_segments": {
+        "ru": [
+          "Начат протокол испарения ядраа. Усиливаем проекцию испаряющего щита."
+        ]
+      },
+      "voice_overrides": {
+        "ru": {
+          "rate": "+38%"
+        },
+        "en": {
+          "rate": "+34%"
+        }
+      }
+    },
+    "scene.core_vaporizing.evacuate": {
+      "ru": "Реактор будет уничтожен из-за колоссальной нагрузки турбин. Всем немедленно эвакуироваться: ожидается сильное радиационное загрязнение и сильный удар давлением.",
+      "en": "The reactor will be destroyed by extreme turbine loads. Evacuate immediately. Severe radioactive contamination and a powerful pressure wave are expected."
+    },
+    "scene.turbine_overheat.stabilizers_failed": {
+      "ru": "Критический отказ стабилизаторов. Управление ядром недоступно.",
+      "en": "Critical stabilizer failure. Core controls unavailable."
+    },
+    "scene.turbine_overheat.connect_backup": {
+      "ru": "Подключаем резервные системы удержания ядра.",
+      "en": "Connecting backup core containment systems.",
+      "speech_segments": {
+        "ru": [
+          "Подключаем резервные системы удержания ядраа."
+        ]
+      }
+    },
+    "scene.turbine_overheat.backup_online": {
+      "ru": "Резервные системы подключены. Попытка стабилизации турбин.",
+      "en": "Backup systems online. Attempting turbine stabilization."
+    },
+    "scene.turbine_overheat.turbines_failed": {
+      "ru": "Все турбины критически повреждены. Ядро удерживается аварийной системой. Ищем способ стабилизации.",
+      "en": "All turbines critically damaged. Emergency containment is active. Searching for stabilization options."
+    },
+    "scene.turbine_overheat.unstable": {
+      "ru": "Обнаружена критическая нестабильность ядра.",
+      "en": "Critical core instability detected.",
+      "speech_segments": {
+        "ru": [
+          "Обнаружена критическая нестабильность ядраа."
+        ]
+      }
+    },
+    "scene.turbine_overheat.pressure": {
+      "ru": "Давление ядра быстро растёт из-за асимметрии стабилизации.",
+      "en": "Core pressure is rising rapidly due to asymmetric stabilization.",
+      "speech_segments": {
+        "ru": [
+          "Давление ядраа быстро растёт из-за асимметрии стабилизации."
+        ]
+      }
+    },
+    "scene.turbine_overheat.evacuate": {
+      "ru": "Полный отказ стабилизаторов. Всем немедленно эвакуироваться.",
+      "en": "Total stabilizer failure. All personnel evacuate immediately."
+    },
+    "scene.turbine_overheat.diameter": {
+      "ru": "Диаметр ядра увеличивается. Расширение необратимо.",
+      "en": "Core diameter is increasing. Expansion is irreversible.",
+      "speech_segments": {
+        "ru": [
+          "Диаметр ядраа увеличивается. Расширение необратимо."
+        ]
+      }
+    },
+    "scene.turbine_overheat.lockout_90": {
+      "ru": "Девяносто секунд.",
+      "en": "Ninety seconds."
+    },
+    "scene.turbine_overheat.lockout_60": {
+      "ru": "Шестьдесят секунд.",
+      "en": "Sixty seconds."
+    },
+    "scene.turbine_overheat.lockout_30": {
+      "ru": "Тридцать секунд.",
+      "en": "Thirty seconds."
+    },
     "scene.stfr.underload.backup_systems_online": {
       "ru": "Резервные системы подключены.",
       "en": "Backup Systems Online"
@@ -1074,6 +1201,24 @@
     "failure.recovery_links": {
       "ru": "Восстановление недоступно. Нарушена связь со стабилизаторами. Подключите минимум четыре стабилизатора к логической сети и повторно нажмите SSTB.",
       "en": "Recovery unavailable. Stabilizer communication lost. Connect at least four stabilizers to the logic network, then press SSTB again."
+    },
+    "reactor.start.ignition_check": {
+      "en": "Ignition pulse complete. Monitoring core reaction.",
+      "ru": "Импульс розжига завершён. Проверка реакции ядра.",
+      "speech_segments": {
+        "ru": [
+          "Импульс розжига завершён. Проверка реакции ядраа."
+        ]
+      }
+    },
+    "reactor.start.ignition_failed": {
+      "en": "Core ignition failed. Initiating reactor shutdown.",
+      "ru": "Розжиг ядра не удался. Запущен останов реактора.",
+      "speech_segments": {
+        "ru": [
+          "Розжиг ядраа не удался. Запущен останов реактора."
+        ]
+      }
     }
   }
 }

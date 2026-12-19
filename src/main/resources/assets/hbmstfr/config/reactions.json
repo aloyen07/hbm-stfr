@@ -1,0 +1,1424 @@
+{
+  "schemaVersion": 1,
+  "reactions": [
+    {
+      "id": "ann_balefire_antimatter",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "balefire": 1.0,
+        "antimatter": 4.0
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "balefire": 1.0,
+          "antimatter": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 7452.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_balefire_antischrabidium",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "balefire": 1.0,
+        "antischrabidium": 0.5
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "balefire": 1.0,
+          "antischrabidium": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 119232.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_balefire_residue_antimatter",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "balefire_residue": 1.0,
+        "antimatter": 4.0
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "balefire_residue": 1.0,
+          "antimatter": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 7452.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_balefire_residue_antischrabidium",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "balefire_residue": 1.0,
+        "antischrabidium": 0.5
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "balefire_residue": 1.0,
+          "antischrabidium": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 119232.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_boron11_antimatter",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "boron11": 1.0,
+        "antimatter": 11.0
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "boron11": 1.0,
+          "antimatter": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 20493.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_boron11_antischrabidium",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "boron11": 1.0,
+        "antischrabidium": 1.375
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "boron11": 1.0,
+          "antischrabidium": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 327888.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_deuterium_antimatter",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "deuterium": 1.0,
+        "antimatter": 2.0
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "deuterium": 1.0,
+          "antimatter": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 3726.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_deuterium_antischrabidium",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "deuterium": 1.0,
+        "antischrabidium": 0.25
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "deuterium": 1.0,
+          "antischrabidium": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 59616.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_helium3_antimatter",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "helium3": 1.0,
+        "antimatter": 3.0
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "helium3": 1.0,
+          "antimatter": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 5589.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_helium3_antischrabidium",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "helium3": 1.0,
+        "antischrabidium": 0.375
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "helium3": 1.0,
+          "antischrabidium": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 89424.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_helium4_antimatter",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "helium4": 1.0,
+        "antimatter": 4.0
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "helium4": 1.0,
+          "antimatter": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 7452.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_helium4_antischrabidium",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "helium4": 1.0,
+        "antischrabidium": 0.5
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "helium4": 1.0,
+          "antischrabidium": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 119232.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_hydrogen_antimatter",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "hydrogen": 1.0,
+        "antimatter": 1.0
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "hydrogen": 1.0,
+          "antimatter": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 1863.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_hydrogen_antischrabidium",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "hydrogen": 1.0,
+        "antischrabidium": 0.125
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "hydrogen": 1.0,
+          "antischrabidium": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 29808.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_lithium6_antimatter",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "lithium6": 1.0,
+        "antimatter": 6.0
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "lithium6": 1.0,
+          "antimatter": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 11178.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_lithium6_antischrabidium",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "lithium6": 1.0,
+        "antischrabidium": 0.75
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "lithium6": 1.0,
+          "antischrabidium": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 178848.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_polonium_antimatter",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "polonium": 1.0,
+        "antimatter": 210.0
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "polonium": 1.0,
+          "antimatter": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 391230.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_polonium_antischrabidium",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "polonium": 1.0,
+        "antischrabidium": 26.25
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "polonium": 1.0,
+          "antischrabidium": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 6259680.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_schrab_residue_antimatter",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "schrab_residue": 1.0,
+        "antimatter": 8.0
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "schrab_residue": 1.0,
+          "antimatter": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 14904.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_schrab_residue_antischrabidium",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "schrab_residue": 1.0,
+        "antischrabidium": 1.0
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "schrab_residue": 1.0,
+          "antischrabidium": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 238464.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_schrabidium_antimatter",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "schrabidium": 1.0,
+        "antimatter": 8.0
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "schrabidium": 1.0,
+          "antimatter": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 14904.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_schrabidium_antischrabidium",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "schrabidium": 1.0,
+        "antischrabidium": 1.0
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "schrabidium": 1.0,
+          "antischrabidium": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 238464.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_tritium_antimatter",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "tritium": 1.0,
+        "antimatter": 3.0
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "tritium": 1.0,
+          "antimatter": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 5589.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_tritium_antischrabidium",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "tritium": 1.0,
+        "antischrabidium": 0.375
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "tritium": 1.0,
+          "antischrabidium": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 89424.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_water_antimatter",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "water": 1.0,
+        "antimatter": 18.0
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "water": 1.0,
+          "antimatter": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 33534.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_water_antischrabidium",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "water": 1.0,
+        "antischrabidium": 2.25
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "water": 1.0,
+          "antischrabidium": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 536544.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_yaronite_antimatter",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "yaronite": 1.0,
+        "antimatter": 512.0
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "yaronite": 1.0,
+          "antimatter": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 953856.0,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "ann_yaronite_antischrabidium",
+      "model": "mass_action",
+      "policy": "annihilation",
+      "enabled": true,
+      "priority": 1000,
+      "reactants": {
+        "yaronite": 1.0,
+        "antischrabidium": 64.0
+      },
+      "products": {},
+      "kinetics": {
+        "rateConstant": 1.0E9,
+        "orders": {
+          "yaronite": 1.0,
+          "antischrabidium": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 1.5261696E7,
+        "distribution": {
+          "core": 0.15,
+          "neutrons": 0.0,
+          "escape": 0.2,
+          "case": 0.65
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "dt_fusion",
+      "model": "mass_action",
+      "policy": "conserved",
+      "enabled": true,
+      "priority": 100,
+      "reactants": {
+        "deuterium": 1.0,
+        "tritium": 1.0
+      },
+      "products": {
+        "helium4": 1.0,
+        "neutron": 1.0
+      },
+      "kinetics": {
+        "rateConstant": 0.04,
+        "orders": {
+          "deuterium": 1.0,
+          "tritium": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "lognormal",
+        "minimumTheta": 0.0,
+        "peakTheta": 0.6,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 30.0,
+        "distribution": {
+          "core": 0.2,
+          "neutrons": 0.8,
+          "escape": 0.0,
+          "case": 0.0
+        }
+      },
+      "controls": {
+        "suppression": true,
+        "confinement": true
+      }
+    },
+    {
+      "id": "li6_capture",
+      "model": "mass_action",
+      "policy": "conserved",
+      "enabled": true,
+      "priority": 100,
+      "reactants": {
+        "lithium6": 1.0,
+        "neutron": 1.0
+      },
+      "products": {
+        "tritium": 1.0,
+        "helium4": 1.0
+      },
+      "kinetics": {
+        "rateConstant": 2.0,
+        "orders": {
+          "lithium6": 1.0,
+          "neutron": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "none",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 8.0,
+        "distribution": {
+          "core": 1.0,
+          "neutrons": 0.0,
+          "escape": 0.0,
+          "case": 0.0
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": false
+      }
+    },
+    {
+      "id": "d_he3",
+      "model": "mass_action",
+      "policy": "conserved",
+      "enabled": true,
+      "priority": 90,
+      "reactants": {
+        "deuterium": 1.0,
+        "helium3": 1.0
+      },
+      "products": {
+        "helium4": 1.0,
+        "hydrogen": 1.0
+      },
+      "kinetics": {
+        "rateConstant": 0.02,
+        "orders": {
+          "deuterium": 1.0,
+          "helium3": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "lognormal",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.6,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 31.0,
+        "distribution": {
+          "core": 1.0,
+          "neutrons": 0.0,
+          "escape": 0.0,
+          "case": 0.0
+        }
+      },
+      "controls": {
+        "suppression": true,
+        "confinement": true
+      }
+    },
+    {
+      "id": "h_b11",
+      "model": "mass_action",
+      "policy": "conserved",
+      "enabled": true,
+      "priority": 80,
+      "reactants": {
+        "hydrogen": 1.0,
+        "boron11": 1.0
+      },
+      "products": {
+        "helium4": 3.0
+      },
+      "kinetics": {
+        "rateConstant": 0.015,
+        "orders": {
+          "hydrogen": 1.0,
+          "boron11": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "lognormal",
+        "minimumTheta": 0.0,
+        "peakTheta": 2.8,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 15.0,
+        "distribution": {
+          "core": 1.0,
+          "neutrons": 0.0,
+          "escape": 0.0,
+          "case": 0.0
+        }
+      },
+      "controls": {
+        "suppression": true,
+        "confinement": true
+      }
+    },
+    {
+      "id": "he3_he3",
+      "model": "mass_action",
+      "policy": "conserved",
+      "enabled": true,
+      "priority": 50,
+      "reactants": {
+        "helium3": 2.0
+      },
+      "products": {
+        "helium4": 1.0,
+        "hydrogen": 2.0
+      },
+      "kinetics": {
+        "rateConstant": 0.002,
+        "orders": {
+          "helium3": 2.0
+        }
+      },
+      "temperature": {
+        "curve": "lognormal",
+        "minimumTheta": 0.0,
+        "peakTheta": 2.4,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 22.0,
+        "distribution": {
+          "core": 1.0,
+          "neutrons": 0.0,
+          "escape": 0.0,
+          "case": 0.0
+        }
+      },
+      "controls": {
+        "suppression": true,
+        "confinement": true
+      }
+    },
+    {
+      "id": "tt_fusion",
+      "model": "mass_action",
+      "policy": "conserved",
+      "enabled": true,
+      "priority": 50,
+      "reactants": {
+        "tritium": 2.0
+      },
+      "products": {
+        "helium4": 1.0,
+        "neutron": 2.0
+      },
+      "kinetics": {
+        "rateConstant": 0.003,
+        "orders": {
+          "tritium": 2.0
+        }
+      },
+      "temperature": {
+        "curve": "lognormal",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 19.0,
+        "distribution": {
+          "core": 0.2,
+          "neutrons": 0.8,
+          "escape": 0.0,
+          "case": 0.0
+        }
+      },
+      "controls": {
+        "suppression": true,
+        "confinement": true
+      }
+    },
+    {
+      "id": "balefire_burn",
+      "model": "mass_action",
+      "policy": "fictional",
+      "enabled": true,
+      "priority": 40,
+      "reactants": {
+        "balefire": 1.0
+      },
+      "products": {
+        "balefire_residue": 1.0
+      },
+      "kinetics": {
+        "rateConstant": 0.008,
+        "orders": {
+          "balefire": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "lognormal",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 100.0,
+        "distribution": {
+          "core": 1.0,
+          "neutrons": 0.0,
+          "escape": 0.0,
+          "case": 0.0
+        }
+      },
+      "controls": {
+        "suppression": false,
+        "confinement": true
+      }
+    },
+    {
+      "id": "schrab_burn",
+      "model": "mass_action",
+      "policy": "fictional",
+      "enabled": true,
+      "priority": 40,
+      "reactants": {
+        "schrabidium": 1.0
+      },
+      "products": {
+        "schrab_residue": 1.0
+      },
+      "kinetics": {
+        "rateConstant": 0.004,
+        "orders": {
+          "schrabidium": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "lognormal",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 400.0,
+        "distribution": {
+          "core": 1.0,
+          "neutrons": 0.0,
+          "escape": 0.0,
+          "case": 0.0
+        }
+      },
+      "controls": {
+        "suppression": true,
+        "confinement": true
+      }
+    },
+    {
+      "id": "legacy_dd",
+      "model": "legacy_terf_dd",
+      "policy": "legacy",
+      "enabled": true,
+      "priority": 0,
+      "reactants": {
+        "deuterium": 1.0
+      },
+      "products": {
+        "helium4": 0.9
+      },
+      "kinetics": {
+        "rateConstant": 0.0,
+        "orders": {
+          "deuterium": 1.0
+        }
+      },
+      "temperature": {
+        "curve": "legacy",
+        "minimumTheta": 0.0,
+        "peakTheta": 1.0,
+        "width": 0.5
+      },
+      "energy": {
+        "perReaction": 1.0,
+        "distribution": {
+          "core": 1.0,
+          "neutrons": 0.0,
+          "escape": 0.0,
+          "case": 0.0
+        }
+      },
+      "controls": {
+        "suppression": true,
+        "confinement": false
+      }
+    }
+  ]
+}

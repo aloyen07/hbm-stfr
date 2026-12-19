@@ -1,0 +1,40 @@
+{
+  "seed": 1,
+  "theta": 1,
+  "caseTemperature": 450,
+  "rpm": 120000,
+  "coverage": 1,
+  "stabilizers": 6,
+  "coolant": "LEAD",
+  "suppression": 50,
+  "offset": 60,
+  "permeability": 28,
+  "vent": 100,
+  "flow": 100,
+  "core": {
+    "deuterium": 150000
+  },
+  "capsules": {
+    "north": {
+      "fuel": "deuterium",
+      "amount": 100000,
+      "input": 28
+    },
+    "south": {
+      "fuel": "deuterium",
+      "amount": 100000,
+      "input": 28
+    },
+    "west": {
+      "fuel": "deuterium",
+      "amount": 100000,
+      "input": 28
+    },
+    "east": {
+      "fuel": "deuterium",
+      "amount": 100000,
+      "input": 28
+    }
+  },
+  "events": []
+}

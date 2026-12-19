@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "substeps": 8,
+  "referenceAmount": 150000.0,
+  "hePerEnergyUnit": 1000.0,
+  "electricalEfficiency": 0.35,
+  "maxGenerationPerTick": 1000000000000,
+  "neutronAbsorptionPerSecond": 0.5,
+  "neutronEscapePerSecond": 0.25,
+  "neutronRadiationFactor": 1.0,
+  "radiativeCoolingFactor": 0.0,
+  "onlineEnergyCapacity": 4000000000000,
+  "ignitionObservationTicks": 60,
+  "ignitionMinimumPower": 0.01,
+  "ignitionRelativeMinimum": 0.1
+}

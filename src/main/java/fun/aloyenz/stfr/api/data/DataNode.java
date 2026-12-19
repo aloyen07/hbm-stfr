@@ -6,12 +6,12 @@ import net.minecraft.util.math.BlockPos;
 
 public final class DataNode extends GenNode<DataNetwork> {
 
-	public DataNode(BlockPos... positions) {
-		super(DataNetworkApi.PROVIDER, positions);
-	}
+    public DataNode(BlockPos... positions) {
+        super(DataNetworkApi.PROVIDER, positions);
+    }
 
-	@Override
-	public DataNode setConnections(DirPos... connections) {
-		return (DataNode) super.setConnections(connections);
-	}
+    @Override
+    public DataNode setConnections(DirPos... connections) {
+        return (DataNode) super.setConnections(connections);
+    }
 }

@@ -373,3 +373,49 @@ A fraction equal to VENT / 20000 leaves the casing. Old contents leave before ne
 A stable reactor has its own rhythm: fuel enters, the reaction holds, steam leaves, and the shield recovers.
 
 If one reading turns alarming, seek its cause in the other instruments. They will show trouble before the final alarm sounds.
+
+
+---
+
+## Independent Fuel Inputs
+
+The horizontal fuel monitor shows N, E, S and W. The vertical fuel monitor shows U and D. Each row displays the input setting, capsule contents and capacity, and fuel type. The highlighted row is the selected stabilizer.
+
+Use the next/previous stabilizer signals to select any of the six directions. Increase/decrease selected input changes only that stabilizer. Each direction also has its own increase/decrease signals. A transmitter's repeat setting controls adjustment while a signal is held.
+
+The common fuel controls adjust all six settings independently, with limits of 0% and 100%. Holding them long enough brings every setting to the same limit. The common input reading is the rounded average for installed fuel slots. Minimum and maximum readings use the same slots; six individual readings report each direction's saved setting.
+
+NO SIGNAL means the stabilizer is damaged. NOT SUPPORTED means it has no fuel slot installed. An empty installed capsule shows zero remaining fuel. Settings survive slot removal and reinstallation. Vertical fuel slots are optional and share their injection position with material injectors.
+
+
+---
+
+## Magnetic Capsules and Filling
+
+The ordinary capsule holds 100,000 mB. The magnetic capsule holds 16,000 mB and uses an internal self-charging power supply for containment. It needs no external charging. Both fit the same fuel slot.
+
+The ordinary filler accepts the fuel catalog at 5 PU. Water still needs 1 PU and liquid nitrogen at 5 PU, in a 10:1 ratio. The magnetic filler takes fluids at 0 PU without nitrogen, including water. It fills either capsule only up to 16,000 mB total. Contents above that limit are left untouched.
+
+Select the fluid with a multi-fluid identifier while the redstone signal is off. Apply redstone to latch the capsule and fill it. Each capsule holds one fluid; different fluids do not mix.
+
+Antimatter and antischrabidium require BOTH a magnetic filler and a magnetic capsule. Feeding either fluid into an ordinary filler causes an explosion. Using a magnetic filler to fill an ordinary capsule with either fluid also causes an explosion. The filler and installed capsule are destroyed without dropping their contents.
+
+Filled variants are available for H, D, T, He3, Li6, B11, antimatter, schrabidic fuel, Balefire and antischrabidium. Water remains available. Configured fuels can be stored, filled and injected; see the composite core chapter for reaction behavior. Lithium-6 and boron-11 are separate STFR fluids; their production chains are not introduced here.
+
+
+---
+
+## Composite Core
+
+Old running reactors show a restart notice. Stop completely and start normally to adopt composite physics. Emergency recovery and server reload do not switch legacy reactors. Composite reactors share one server catalog; config changes apply to all of them after restarting the server.
+
+All configured fluid-bound substances can be injected through the six channels, including water. Each channel keeps its own input setting. Mass-action channels now process mixtures; D-D has a compatibility handler. Annihilation works in either supply order and can occur before plasma ignition. Antischrabidium releases more energy than ordinary antimatter. Neutrons share one amount and energy pool.
+
+Composition uses μ, not moles. The Core Status monitor lists four components per page, largest first. Next/Previous Core Composition Page signals cycle pages. Selection is shared and saved. The Core Composition monitor displays a segmented total bar. Small shares and labels that do not fit are grouped as Other without losing quantity.
+
+Configuration lives in config/hbmstfr: reactor.json, substances.json, reactions.json, outputs.json. Old physics uses hbmstfr-legacy.cfg; shared controls and effects remain in hbmstfr.cfg. Do not rename IDs of stored substances. Missing IDs are retained in saved inventories.
+
+Text monitors accept $OUT_[NAME]. Defaults: DEUTERIUM, DT_POWER, NEUTRONS. Custom selectors can show amounts, fractions, consumption, reaction rates/power and reactor telemetry. Formats: compact, fixed, scientific, percent. No formulas are supported. Unknown names show N/A. See the repository README for the full schema, units and examples.
+
+
+After the laser, ignition is observed for three seconds. No reaction means no visible core; a dying reaction fades smoothly. If ignition fails, normal shutdown starts with no core. Allow a short final fade after a late collapse. The reaction graph now follows the present mixture, shows its highest temperature peak, and excludes channels missing a reactant. BASE shows temperature-independent releases. Being near the peak does not guarantee safe shield stress or cooling.

@@ -1,4 +1,9 @@
 {
+  "book.stabilizer_impact": {
+    "sounds": [
+      "hbmstfr:effects/stabilizer_impact"
+    ]
+  },
   "meme.cat_buffer_stall": {
     "sounds": [
       {
@@ -674,6 +679,14 @@
       }
     ]
   },
+  "effects.vapor_steam": {
+    "sounds": [
+      {
+        "stream": true,
+        "name": "hbmstfr:effects/vapor_steam"
+      }
+    ]
+  },
   "effects.dem.metal_2": {
     "sounds": [
       {
@@ -721,6 +734,11 @@
       {
         "name": "hbmstfr:explosions/rocketfly"
       }
+    ]
+  },
+  "effects.explosion.vapor_impact": {
+    "sounds": [
+      "hbmstfr:explosions/vapor_impact"
     ]
   },
   "effects.explosion.shieldboom": {
@@ -783,6 +801,14 @@
       {
         "stream": true,
         "name": "hbmstfr:music/remi_gallego_panic_track_terf_version"
+      }
+    ]
+  },
+  "music.carpenter_brut_hang_em_all": {
+    "sounds": [
+      {
+        "stream": true,
+        "name": "hbmstfr:music/carpenter_brut_hang_em_all"
       }
     ]
   },
@@ -1196,6 +1222,31 @@
       }
     ]
   },
+  "music.carpenter_brut_turbo_killer": {
+    "sounds": [
+      {
+        "stream": true,
+        "volume": 0.5,
+        "name": "hbmstfr:music/carpenter_brut_turbo_killer"
+      }
+    ]
+  },
+  "voice.ru.autopilot.blocked": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/autopilot.blocked",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.autopilot.blocked": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/autopilot.blocked",
+        "stream": true
+      }
+    ]
+  },
   "voice.ru.autopilot.crash": {
     "sounds": [
       {
@@ -1292,6 +1343,70 @@
       }
     ]
   },
+  "voice.ru.autopilot.panic": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/autopilot.panic",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.autopilot.panic": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/autopilot.panic",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.autopilot.recovered": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/autopilot.recovered",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.autopilot.recovered": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/autopilot.recovered",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.autopilot.resources": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/autopilot.resources",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.autopilot.resources": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/autopilot.resources",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.autopilot.stable": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/autopilot.stable",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.autopilot.stable": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/autopilot.stable",
+        "stream": true
+      }
+    ]
+  },
   "voice.ru.autopilot.stopping": {
     "sounds": [
       {
@@ -1304,6 +1419,22 @@
     "sounds": [
       {
         "name": "hbmstfr:voice/en/autopilot.stopping",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.autopilot.unload": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/autopilot.unload",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.autopilot.unload": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/autopilot.unload",
         "stream": true
       }
     ]
@@ -2940,6 +3071,38 @@
       }
     ]
   },
+  "voice.ru.reactor.start.ignition_check": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/reactor.start.ignition_check",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.reactor.start.ignition_check": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/reactor.start.ignition_check",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.reactor.start.ignition_failed": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/reactor.start.ignition_failed",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.reactor.start.ignition_failed": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/reactor.start.ignition_failed",
+        "stream": true
+      }
+    ]
+  },
   "voice.ru.reactor.start.injecting": {
     "sounds": [
       {
@@ -3480,6 +3643,38 @@
     "sounds": [
       {
         "name": "hbmstfr:voice/en/reactor.warn.yaronite_core_high",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.scene.core_vaporizing.evacuate": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/scene.core_vaporizing.evacuate",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.scene.core_vaporizing.evacuate": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/scene.core_vaporizing.evacuate",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.scene.core_vaporizing.start": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/scene.core_vaporizing.start",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.scene.core_vaporizing.start": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/scene.core_vaporizing.start",
         "stream": true
       }
     ]
@@ -4712,6 +4907,182 @@
     "sounds": [
       {
         "name": "hbmstfr:voice/en/scene.stfr.underload.system_damage",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.scene.turbine_overheat.backup_online": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/scene.turbine_overheat.backup_online",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.scene.turbine_overheat.backup_online": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/scene.turbine_overheat.backup_online",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.scene.turbine_overheat.connect_backup": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/scene.turbine_overheat.connect_backup",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.scene.turbine_overheat.connect_backup": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/scene.turbine_overheat.connect_backup",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.scene.turbine_overheat.diameter": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/scene.turbine_overheat.diameter",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.scene.turbine_overheat.diameter": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/scene.turbine_overheat.diameter",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.scene.turbine_overheat.evacuate": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/scene.turbine_overheat.evacuate",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.scene.turbine_overheat.evacuate": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/scene.turbine_overheat.evacuate",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.scene.turbine_overheat.lockout_30": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/scene.turbine_overheat.lockout_30",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.scene.turbine_overheat.lockout_30": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/scene.turbine_overheat.lockout_30",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.scene.turbine_overheat.lockout_60": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/scene.turbine_overheat.lockout_60",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.scene.turbine_overheat.lockout_60": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/scene.turbine_overheat.lockout_60",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.scene.turbine_overheat.lockout_90": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/scene.turbine_overheat.lockout_90",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.scene.turbine_overheat.lockout_90": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/scene.turbine_overheat.lockout_90",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.scene.turbine_overheat.pressure": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/scene.turbine_overheat.pressure",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.scene.turbine_overheat.pressure": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/scene.turbine_overheat.pressure",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.scene.turbine_overheat.stabilizers_failed": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/scene.turbine_overheat.stabilizers_failed",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.scene.turbine_overheat.stabilizers_failed": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/scene.turbine_overheat.stabilizers_failed",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.scene.turbine_overheat.turbines_failed": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/scene.turbine_overheat.turbines_failed",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.scene.turbine_overheat.turbines_failed": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/scene.turbine_overheat.turbines_failed",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.scene.turbine_overheat.unstable": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/scene.turbine_overheat.unstable",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.scene.turbine_overheat.unstable": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/scene.turbine_overheat.unstable",
         "stream": true
       }
     ]
