@@ -33,11 +33,13 @@ public final class StfrReactorChecks {
         if (r.sealFailures() > 0)
             return false;
         BlockPos origin = r.center.subtract(StfrStructureTemplate.CENTER);
+        TileEntityStructureAnalyzer analyzer = StfrStructureValidator.matchingAnalyzer(world, r.center);
         for (StfrStructureTemplate.Cell cell : StfrStructureTemplate.cells()) {
             if (!r.operatingCaseCell(cell))
                 continue;
             BlockPos pos = origin.add(cell.localPos);
-            if (!StfrStructureValidator.matchesCell(cell, cell.defaultRole, world.getBlockState(pos), world, pos))
+            if (!StfrStructureValidator.matchesCell(cell, cell.defaultRole, world.getBlockState(pos), world, pos,
+                    analyzer))
                 return false;
         }
         return true;

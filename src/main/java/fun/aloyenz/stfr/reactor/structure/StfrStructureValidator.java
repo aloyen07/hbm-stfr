@@ -138,12 +138,13 @@ public final class StfrStructureValidator {
     }
 
     public static TileEntityStructureAnalyzer matchingAnalyzer(World world, BlockPos center) {
-        for (TileEntity tile : world.loadedTileEntityList) {
-            if (tile instanceof TileEntityStructureAnalyzer) {
-                TileEntityStructureAnalyzer analyzer = (TileEntityStructureAnalyzer) tile;
-                if (analyzer.getOrigin().add(StfrStructureTemplate.CENTER).equals(center))
-                    return analyzer;
-            }
+        // Analyzer origins are offset vertically by 1..16 blocks in the center column.
+        BlockPos base = center.down(StfrStructureTemplate.CENTER.getY());
+        for (int offset = 1; offset <= 16; offset++) {
+            BlockPos pos = base.down(offset);
+            if (world.isBlockLoaded(pos) && world.getTileEntity(pos) instanceof TileEntityStructureAnalyzer analyzer
+                    && !analyzer.isInvalid() && analyzer.getHeightOffset() == offset)
+                return analyzer;
         }
         return null;
     }

@@ -7,7 +7,6 @@ import java.util.Map;
 
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
-import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.storage.WorldSavedData;
@@ -15,9 +14,8 @@ import net.minecraftforge.common.ForgeChunkManager;
 
 import fun.aloyenz.stfr.reactor.structure.StfrStructureValidator;
 import fun.aloyenz.stfr.reactor.world.StfrChunkLoader;
-import fun.aloyenz.stfr.structure.StfrBlockRole;
 import fun.aloyenz.stfr.structure.StfrMiscRole;
-import fun.aloyenz.stfr.structure.StfrRadialSymmetry;
+import fun.aloyenz.stfr.structure.StfrPortLayout;
 import fun.aloyenz.stfr.structure.StfrStructureTemplate;
 import fun.aloyenz.stfr.tile.structure.TileEntityStructureAnalyzer;
 
@@ -26,6 +24,7 @@ public final class StfrManager extends WorldSavedData {
 
     private static final String NAME = "hbmstfr_reactors";
     private final Map<Long, StfrReactor> reactors = new HashMap<>();
+    private Map<Long, StfrReactor> portOwners;
     private final Map<Long, ForgeChunkManager.Ticket> tickets = new HashMap<>();
 
     public StfrManager() {
@@ -57,20 +56,15 @@ public final class StfrManager extends WorldSavedData {
     }
 
     public StfrReactor forPort(BlockPos pos) {
-        for (StfrReactor reactor : reactors.values()) {
-            BlockPos origin = reactor.center.subtract(StfrStructureTemplate.CENTER);
-            for (StfrStructureTemplate.Cell cell : StfrStructureTemplate.cells()) {
-                if (cell.defaultRole != StfrBlockRole.PORT)
-                    continue;
-                BlockPos expected = origin.add(cell.localPos);
-                if (expected.equals(pos))
-                    return reactor;
-                EnumFacing direction = StfrRadialSymmetry.sourceDirection(cell.localPos);
-                if (expected.offset(direction).equals(pos))
-                    return reactor;
+        if (portOwners == null) {
+            portOwners = new HashMap<>();
+            for (StfrReactor reactor : reactors.values()) {
+                BlockPos origin = reactor.center.subtract(StfrStructureTemplate.CENTER);
+                for (BlockPos local : StfrPortLayout.positions())
+                    portOwners.putIfAbsent(origin.add(local).toLong(), reactor);
             }
         }
-        return null;
+        return portOwners.get(pos.toLong());
     }
 
     public StfrReactor forSolidInjector(World world, BlockPos pos) {
@@ -91,6 +85,7 @@ public final class StfrManager extends WorldSavedData {
         StfrReactor reactor = reactors.get(center.toLong());
         if (reactor == null) {
             reactor = new StfrReactor(center);
+            portOwners = null;
             reactors.put(center.toLong(), reactor);
             markDirty();
         }
@@ -144,6 +139,7 @@ public final class StfrManager extends WorldSavedData {
     @Override
     public void readFromNBT(NBTTagCompound tag) {
         reactors.clear();
+        portOwners = null;
         NBTTagList list = tag.getTagList("reactors", 10);
         for (int i = 0; i < list.tagCount(); i++) {
             StfrReactor reactor = StfrReactor.read(list.getCompoundTagAt(i));

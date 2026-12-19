@@ -23,26 +23,63 @@ public final class StfrGlowMotes {
         up = right.crossProduct(look).normalize();
     }
 
-    public static void append(BufferBuilder b, Vec3d center, double radius, float r, float g, float blue, float alpha) {
-        for (int i = 0; i < 12; i++) {
-            double a = i * Math.PI / 6, next = (i + 1) * Math.PI / 6;
-            double x = Math.cos(a) * radius, y = Math.sin(a) * radius;
-            double nx = Math.cos(next) * radius, ny = Math.sin(next) * radius;
-            point(b, center, 0, 0, r, g, blue, alpha);
-            point(b, center, x * .22, y * .22, r, g, blue, alpha * .85F);
-            point(b, center, nx * .22, ny * .22, r, g, blue, alpha * .85F);
-            point(b, center, x * .22, y * .22, r, g, blue, alpha * .85F);
-            point(b, center, x, y, r, g, blue, 0);
-            point(b, center, nx, ny, r, g, blue, 0);
-            point(b, center, x * .22, y * .22, r, g, blue, alpha * .85F);
-            point(b, center, nx, ny, r, g, blue, 0);
-            point(b, center, nx * .22, ny * .22, r, g, blue, alpha * .85F);
+    // All callers use untranslated POSITION_COLOR triangle batches on the render thread.
+    private static final int SIDES = 12;
+    private static final double[] COS = new double[SIDES + 1], SIN = new double[SIDES + 1];
+    private static final int[] POINTS = new int[(1 + 2 * (SIDES + 1)) * 4];
+    private static final int[] TRIANGLES = new int[SIDES * 9 * 4];
+
+    static {
+        // Keep the original 2*pi endpoint as well as zero for identical floating-point output.
+        for (int i = 0; i <= SIDES; i++) {
+            COS[i] = Math.cos(i * Math.PI / 6);
+            SIN[i] = Math.sin(i * Math.PI / 6);
         }
     }
 
-    private static void point(BufferBuilder b, Vec3d c, double x, double y, float r, float g, float blue, float alpha) {
-        b.pos(c.x + right.x * x + up.x * y, c.y + right.y * x + up.y * y, c.z + right.z * x + up.z * y)
-                .color(r, g, blue, alpha).endVertex();
+    public static void append(BufferBuilder b, Vec3d center, double radius, float r, float g, float blue, float alpha) {
+        append(b, center.x, center.y, center.z, radius, r, g, blue, alpha);
+    }
+
+    public static void append(BufferBuilder b, double cx, double cy, double cz, double radius, float r, float g,
+            float blue, float alpha) {
+        int rgb = channel(r) | channel(g) << 8 | channel(blue) << 16;
+        int inner = rgb | channel(alpha * .85F) << 24;
+        point(0, cx, cy, cz, 0, 0, rgb | channel(alpha) << 24);
+        for (int i = 0; i <= SIDES; i++) {
+            double x = COS[i] * radius, y = SIN[i] * radius;
+            point(1 + i * 2, cx, cy, cz, x * .22, y * .22, inner);
+            point(2 + i * 2, cx, cy, cz, x, y, rgb);
+        }
+        for (int i = 0; i < SIDES; i++) {
+            int base = i * 9, a = 1 + 2 * i;
+            copy(base, 0);
+            copy(base + 1, a);
+            copy(base + 2, a + 2);
+            copy(base + 3, a);
+            copy(base + 4, a + 1);
+            copy(base + 5, a + 3);
+            copy(base + 6, a);
+            copy(base + 7, a + 3);
+            copy(base + 8, a + 2);
+        }
+        b.addVertexData(TRIANGLES);
+    }
+
+    private static int channel(float value) {
+        return (int) (value * 255F) & 255;
+    }
+
+    private static void point(int index, double cx, double cy, double cz, double x, double y, int rgba) {
+        int offset = index * 4;
+        POINTS[offset] = Float.floatToRawIntBits((float) (cx + right.x * x + up.x * y));
+        POINTS[offset + 1] = Float.floatToRawIntBits((float) (cy + right.y * x + up.y * y));
+        POINTS[offset + 2] = Float.floatToRawIntBits((float) (cz + right.z * x + up.z * y));
+        POINTS[offset + 3] = rgba;
+    }
+
+    private static void copy(int vertex, int point) {
+        System.arraycopy(POINTS, point * 4, TRIANGLES, vertex * 4, 4);
     }
 
     public static void vertex(BufferBuilder b, Vec3d p, float r, float g, float blue, float alpha) {

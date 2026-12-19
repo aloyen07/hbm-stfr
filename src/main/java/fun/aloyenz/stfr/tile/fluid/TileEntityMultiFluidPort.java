@@ -2,7 +2,6 @@ package fun.aloyenz.stfr.tile.fluid;
 
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.Objects;
 import java.util.Set;
 
 import com.hbm.api.energymk2.IEnergyProviderMK2;
@@ -28,13 +27,15 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 
 import fun.aloyenz.stfr.api.data.IDataMachine;
 import fun.aloyenz.stfr.logic.StfrLogicNetwork;
+import fun.aloyenz.stfr.logic.StfrLogicNetwork.AccessVersion;
 import fun.aloyenz.stfr.reactor.StfrManager;
 import fun.aloyenz.stfr.reactor.StfrReactor;
 import fun.aloyenz.stfr.reactor.fuel.StfrFluids;
 import fun.aloyenz.stfr.reactor.simulation.StfrResourceNetwork;
 import fun.aloyenz.stfr.reactor.structure.StfrStructureValidator;
-import fun.aloyenz.stfr.structure.StfrBlockRole;
+import fun.aloyenz.stfr.structure.StfrPortLayout;
 import fun.aloyenz.stfr.structure.StfrStructureTemplate;
+import fun.aloyenz.stfr.tile.fluid.PortAccess.Decision;
 
 /** A port is an access point to reactor-wide storage. Legacy local tanks migrate once. */
 public final class TileEntityMultiFluidPort extends TileEntity
@@ -51,45 +52,53 @@ public final class TileEntityMultiFluidPort extends TileEntity
     private final FluidTankNTM oldProducts = new FluidTankNTM(Fluids.HELIUM4, 100_000).withOwner(this);
     private long oldPower;
     private transient boolean migrated;
-    private transient long networkTick = Long.MIN_VALUE;
-    private transient StfrResourceNetwork cachedNetwork;
+    private final PortAccess accessCache = new PortAccess(this::resolveAccess);
+
+    private Decision access() {
+        if (world == null || world.isRemote || isInvalid())
+            return Decision.CLOSED;
+        return accessCache.get(world);
+    }
+
+    public void publishAccess() {
+        access();
+    }
+
+    private Decision resolveAccess(AccessVersion version) {
+        StfrReactor reactor = StfrManager.get(world).forPort(pos);
+        StfrResourceNetwork network = reactor != null && StfrLogicNetwork.portAccess(world, reactor, pos)
+                ? reactor.resources()
+                : null;
+        if (network != null && !migrated)
+            migrate(network);
+        return new Decision(version, reactor, network);
+    }
 
     private StfrReactor reactor() {
-        return world == null ? null : StfrManager.get(world).forPort(pos);
+        return access().reactor();
     }
 
     private StfrResourceNetwork network() {
-        if (world == null)
-            return null;
-        long tick = world.getTotalWorldTime();
-        if (networkTick == tick)
-            return cachedNetwork;
-        networkTick = tick;
-        cachedNetwork = null;
-        StfrReactor r = reactor();
-        if (r == null || !StfrLogicNetwork.portAccess(world, r, pos))
-            return null;
-        StfrResourceNetwork n = r.resources();
-        if (!migrated && !world.isRemote) {
-            n.add(n.water(), oldWater.getFill());
-            n.add(n.lubricant(), oldLube.getFill());
-            n.add(n.steam(), oldSteam.getFill());
-            n.ventProduct("HELIUM4", oldProducts.getFill());
-            n.setEnergy(n.energy() + oldPower);
-            oldWater.setFill(0);
-            oldLube.setFill(0);
-            oldSteam.setFill(0);
-            oldProducts.setFill(0);
-            oldPower = 0;
-            migrated = true;
-            dirty();
-        }
-        cachedNetwork = n;
-        return n;
+        return access().network();
+    }
+
+    private void migrate(StfrResourceNetwork n) {
+        n.add(n.water(), oldWater.getFill());
+        n.add(n.lubricant(), oldLube.getFill());
+        n.add(n.steam(), oldSteam.getFill());
+        n.ventProduct("HELIUM4", oldProducts.getFill());
+        n.setEnergy(n.energy() + oldPower);
+        oldWater.setFill(0);
+        oldLube.setFill(0);
+        oldSteam.setFill(0);
+        oldProducts.setFill(0);
+        oldPower = 0;
+        migrated = true;
+        dirty();
     }
 
     boolean isolated() {
-        return world == null || !world.isRemote && (reactor() == null || network() == null);
+        return world == null || !world.isRemote && network() == null;
     }
 
     FluidTankNTM water() {
@@ -117,8 +126,7 @@ public final class TileEntityMultiFluidPort extends TileEntity
     private FluidTankNTM lastCold;
     private FluidTankNTM[] lastProducts;
 
-    private void syncPipeTypes() {
-        StfrResourceNetwork n = network();
+    private void syncPipeTypes(StfrResourceNetwork n) {
         FluidTankNTM cold = n == null ? null : n.secondaryCold();
         FluidTankNTM[] outputs = n == null ? null : n.products().outlets();
         if (cold == lastCold && outputs == lastProducts)
@@ -221,39 +229,52 @@ public final class TileEntityMultiFluidPort extends TileEntity
     public void update() {
         if (world == null || world.isRemote)
             return;
-        syncPipeTypes();
-        if (!isolated())
-            for (EnumFacing side : EnumFacing.VALUES) {
-                BlockPos neighbour = pos.offset(side);
-                ForgeDirection direction = ForgeDirection.getOrientation(side);
-                if (secondaryInput() != null)
-                    trySubscribe(secondaryInput().getTankType(), world, neighbour, direction);
-                if (secondaryHot() != null)
-                    tryProvide(secondaryHot(), world, neighbour, direction);
-                trySubscribe(Fluids.WATER, world, neighbour, direction);
-                trySubscribe(Fluids.LUBRICANT, world, neighbour, direction);
-                if (reactor() == null || !reactor().catastrophic())
-                    tryProvide(steam(), world, neighbour, direction);
-                for (FluidTankNTM tank : productTanks())
-                    if (tank.getFill() > 0)
-                        tryProvide(tank, world, neighbour, direction);
-                tryProvide(yaronite(), world, neighbour, direction);
-                StfrReactor reactor = reactor();
-                if (reactor != null && reactor.runState() == StfrReactor.RunState.ONLINE
-                        && !reactor.destabilizerAcceptsPower())
-                    tryProvide(world, neighbour, direction);
-                else
-                    trySubscribe(world, neighbour, direction);
-            }
-        if (world.getTotalWorldTime() % 20 == 0 && network() != null)
-            StfrManager.get(world).markDirty();
-        if ((world.getTotalWorldTime() + pos.toLong()) % 100 != 0)
-            return;
+        Decision decision = access();
+        syncPipeTypes(decision.network());
+        if (decision.network() != null) {
+            connectNeighbours(decision);
+            if (world.getTotalWorldTime() % 20 == 0)
+                StfrManager.get(world).markDirty();
+        }
+        if (decision.reactor() == null && (world.getTotalWorldTime() + pos.toLong()) % 100 == 0)
+            discoverReactor();
+    }
+
+    private void connectNeighbours(Decision decision) {
+        StfrResourceNetwork network = decision.network();
+        StfrReactor reactor = decision.reactor();
+        FluidTankNTM input = network.cooling().accepts() ? network.secondaryCold() : null;
+        FluidTankNTM hot = network.secondaryHot();
+        FluidTankNTM[] products = network.products().outlets();
+        boolean providePower = reactor.runState() == StfrReactor.RunState.ONLINE && !reactor.destabilizerAcceptsPower();
+        for (EnumFacing side : EnumFacing.VALUES) {
+            if (!decision.version().valid())
+                return;
+            BlockPos neighbour = pos.offset(side);
+            ForgeDirection direction = ForgeDirection.getOrientation(side);
+            if (input != null)
+                trySubscribe(input.getTankType(), world, neighbour, direction);
+            if (hot != null)
+                tryProvide(hot, world, neighbour, direction);
+            trySubscribe(Fluids.WATER, world, neighbour, direction);
+            trySubscribe(Fluids.LUBRICANT, world, neighbour, direction);
+            if (!reactor.catastrophic())
+                tryProvide(network.steam(), world, neighbour, direction);
+            for (FluidTankNTM tank : products)
+                if (tank.getFill() > 0)
+                    tryProvide(tank, world, neighbour, direction);
+            tryProvide(network.yaronite(), world, neighbour, direction);
+            if (providePower)
+                tryProvide(world, neighbour, direction);
+            else
+                trySubscribe(world, neighbour, direction);
+        }
+    }
+
+    private void discoverReactor() {
         StfrManager manager = StfrManager.get(world);
-        for (StfrStructureTemplate.Cell cell : StfrStructureTemplate.cells()) {
-            if (cell.defaultRole != StfrBlockRole.PORT)
-                continue;
-            BlockPos center = pos.subtract(cell.localPos.subtract(StfrStructureTemplate.CENTER));
+        for (BlockPos local : StfrPortLayout.mounts()) {
+            BlockPos center = pos.subtract(local.subtract(StfrStructureTemplate.CENTER));
             if (manager.get(center) != null)
                 return;
             BlockPos origin = center.subtract(StfrStructureTemplate.CENTER);
@@ -294,13 +315,17 @@ public final class TileEntityMultiFluidPort extends TileEntity
     }
 
     @Override
+    public void onChunkUnload() {
+        accessCache.clear();
+        super.onChunkUnload();
+    }
+
+    @Override
     public boolean isLoaded() {
         return world != null && world.isBlockLoaded(pos);
     }
 
-    private static FluidTankNTM[] tanks(FluidTankNTM... values) {
-        return Arrays.stream(values).filter(Objects::nonNull).toArray(FluidTankNTM[]::new);
-    }
+    private static final FluidTankNTM[] NO_TANKS = new FluidTankNTM[0];
 
     @Override
     public FluidTankNTM[] getAllTanks() {
@@ -311,14 +336,34 @@ public final class TileEntityMultiFluidPort extends TileEntity
 
     @Override
     public FluidTankNTM[] getReceivingTanks() {
-        return isolated() ? new FluidTankNTM[0] : tanks(water(), lube(), secondaryInput());
+        StfrResourceNetwork n = network();
+        if (n == null)
+            return world != null && world.isRemote ? new FluidTankNTM[]{oldWater, oldLube} : NO_TANKS;
+        FluidTankNTM input = n.cooling().accepts() ? n.secondaryCold() : null;
+        return input == null
+                ? new FluidTankNTM[]{n.water(), n.lubricant()}
+                : new FluidTankNTM[]{n.water(), n.lubricant(), input};
     }
 
     @Override
     public FluidTankNTM[] getSendingTanks() {
-        return isolated()
-                ? new FluidTankNTM[0]
-                : withProducts(steamOutputAllowed() ? steam() : null, yaronite(), secondaryHot());
+        Decision decision = access();
+        StfrResourceNetwork n = decision.network();
+        if (n == null)
+            return world != null && world.isRemote ? new FluidTankNTM[]{oldSteam, oldProducts} : NO_TANKS;
+        FluidTankNTM[] products = n.products().outlets();
+        FluidTankNTM hot = n.secondaryHot();
+        boolean steam = !decision.reactor().catastrophic();
+        FluidTankNTM[] result = new FluidTankNTM[products.length + (steam ? 1 : 0) + 1 + (hot != null ? 1 : 0)];
+        int offset = 0;
+        if (steam)
+            result[offset++] = n.steam();
+        System.arraycopy(products, 0, result, offset, products.length);
+        offset += products.length;
+        result[offset++] = n.yaronite();
+        if (hot != null)
+            result[offset] = hot;
+        return result;
     }
 
     private FluidTankNTM[] withProducts(FluidTankNTM... other) {
@@ -490,8 +535,7 @@ public final class TileEntityMultiFluidPort extends TileEntity
     @Override
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
-        networkTick = Long.MIN_VALUE;
-        cachedNetwork = null;
+        accessCache.clear();
         oldWater.readFromNBT(tag, "stfrWater");
         oldLube.readFromNBT(tag, "stfrLubricant");
         oldSteam.readFromNBT(tag, "stfrSteam");

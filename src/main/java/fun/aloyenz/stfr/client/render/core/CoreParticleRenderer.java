@@ -5,7 +5,6 @@ import static fun.aloyenz.stfr.client.render.core.CoreGeometry.*;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.util.math.Vec3d;
 import org.lwjgl.opengl.GL11;
 
 import fun.aloyenz.stfr.client.render.particle.StfrGlowMotes;
@@ -52,6 +51,6 @@ final class CoreParticleRenderer {
 
     static void mote(BufferBuilder buffer, double x, double y, double z, double radius, float red, float green,
             float blue, float alpha) {
-        StfrGlowMotes.append(buffer, new Vec3d(x, y, z), radius, red, green, blue, alpha);
+        StfrGlowMotes.append(buffer, x, y, z, radius, red, green, blue, alpha);
     }
 }

@@ -2,7 +2,6 @@ package fun.aloyenz.stfr.logic;
 
 import static fun.aloyenz.stfr.logic.StfrLogicNetwork.*;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -14,15 +13,12 @@ import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 import fun.aloyenz.stfr.StfrConfig;
 import fun.aloyenz.stfr.api.data.IDataMachine;
-import fun.aloyenz.stfr.block.logic.BlockDataCable;
 import fun.aloyenz.stfr.block.logic.BlockLogicDevice;
-import fun.aloyenz.stfr.block.logic.BlockLogicMainframe;
 import fun.aloyenz.stfr.reactor.StfrManager;
 import fun.aloyenz.stfr.reactor.StfrReactor;
 import fun.aloyenz.stfr.security.StfrAccessPolicy;
@@ -97,8 +93,20 @@ final class NetworkInspector {
         return new Identity(networkId, identityFrame, identityConflict);
     }
 
-    private static Snapshot inspectMachines(World world, Iterable<IDataMachine> machines, boolean hasCable,
-            boolean secure, BlockPos start) {
+    record Result(Snapshot connected, Snapshot disconnected) {
+
+        Snapshot forStart(BlockPos start, boolean machine) {
+            return (machine ? connected.deviceAvailable(start) : connected.activeMainframes > 0)
+                    ? connected
+                    : disconnected;
+        }
+    }
+
+    static Result inspectMachines(World world, Set<BlockPos> endpoints, boolean hasCable, boolean secure) {
+        List<IDataMachine> machines = new ArrayList<>(endpoints.size());
+        for (BlockPos pos : endpoints)
+            if (world.getTileEntity(pos) instanceof IDataMachine machine)
+                machines.add(machine);
         List<TileEntityLogicDevice> frames = new ArrayList<>();
         for (IDataMachine machine : machines)
             if (machine instanceof TileEntityLogicDevice
@@ -181,7 +189,7 @@ final class NetworkInspector {
         int operatingPorts = 0;
         for (long key : portIds) {
             BlockPos port = BlockPos.fromLong(key);
-            if (found != null && !found.portOperational(world, port)) {
+            if (found != null && !operational(world, found, port)) {
                 enabled.remove(port);
                 unavailable.put(port.toImmutable(), "port_damaged");
             }
@@ -193,13 +201,10 @@ final class NetworkInspector {
             if (!enabled.contains(device) && !unavailable.containsKey(device))
                 unavailable.put(device.toImmutable(), "no_slot");
         }
-        boolean startAvailable = enabled.contains(start);
-        if (!(world.getTileEntity(start) instanceof IDataMachine))
-            startAvailable = activeFrames > 0;
         // Only a directly cabled multi-fluid port can establish found. The extra
         // ports added for capacity accounting cannot establish this link.
         boolean emergencyLink = hasCable && !conflicting && !identityConflict && found != null && activeFrames > 0
-                && startAvailable && (found.runState() == StfrReactor.RunState.TURBINE_OVERHEAT
+                && (found.runState() == StfrReactor.RunState.TURBINE_OVERHEAT
                         || found.runState() == StfrReactor.RunState.CORE_VAPORIZING);
         String issue;
         if (!hasCable)
@@ -216,92 +221,42 @@ final class NetworkInspector {
             issue = "NO REACTOR PORT";
         else if (operatingPorts == 0)
             issue = emergencyLink ? "EMERGENCY LINK" : "NO OPERATIONAL PORT";
-        else if (!startAvailable)
-            issue = "DEVICE DISCONNECTED: CAPACITY";
-        else if (allocation.demand > allocation.capacity)
-            issue = "NETWORK OVER CAPACITY";
-        else if (breakers < 15)
-            issue = "NEED 15 CLOSED BREAKERS";
         else
-            issue = "READY";
-        Snapshot result = new Snapshot(frames.size(), breakers, ports, conflicting ? null : found, issue,
-                !identityConflict && operatingPorts > 0 && activeFrames > 0 && startAvailable);
-        result.emergencyLink = emergencyLink;
-        result.routingAvailable = !identityConflict && !conflicting && found != null && operatingPorts > 0
-                && activeFrames > 0;
-        result.networkId = networkId;
-        result.mainframePos = mainframePos;
-        result.activeMainframes = activeFrames;
-        result.slotCapacity = allocation.capacity;
-        result.slotDemand = allocation.demand;
-        result.slotsUsed = allocation.used;
-        result.installedSlotCapacity = installedCapacity;
-        result.powerRequired = powerRequired;
-        result.enabledDevices = Collections.unmodifiableSet(enabled);
-        result.unavailableDevices = Collections.unmodifiableMap(unavailable);
+            issue = null;
+        String disconnectedIssue = issue == null
+                ? "DEVICE DISCONNECTED: CAPACITY"
+                : emergencyLink && operatingPorts == 0 ? "NO OPERATIONAL PORT" : issue;
+        if (issue == null) {
+            if (allocation.demand > allocation.capacity)
+                issue = "NETWORK OVER CAPACITY";
+            else if (breakers < 15)
+                issue = "NEED 15 CLOSED BREAKERS";
+            else
+                issue = "READY";
+        }
+        Snapshot connected = new Snapshot(frames.size(), breakers, ports, conflicting ? null : found, issue,
+                !identityConflict && operatingPorts > 0 && activeFrames > 0);
+        connected.emergencyLink = emergencyLink;
+        Snapshot disconnected = new Snapshot(frames.size(), breakers, ports, connected.reactor, disconnectedIssue,
+                false);
         if (secure)
             allDevices.retainAll(enabled);
-        result.devices = Collections.unmodifiableSet(allDevices);
-        return result;
+        for (Snapshot result : new Snapshot[]{connected, disconnected}) {
+            result.routingAvailable = !identityConflict && !conflicting && found != null && operatingPorts > 0
+                    && activeFrames > 0;
+            result.networkId = networkId;
+            result.mainframePos = mainframePos;
+            result.activeMainframes = activeFrames;
+            result.slotCapacity = allocation.capacity;
+            result.slotDemand = allocation.demand;
+            result.slotsUsed = allocation.used;
+            result.installedSlotCapacity = installedCapacity;
+            result.powerRequired = powerRequired;
+            result.enabledDevices = Collections.unmodifiableSet(enabled);
+            result.unavailableDevices = Collections.unmodifiableMap(unavailable);
+            result.devices = Collections.unmodifiableSet(allDevices);
+        }
+        return new Result(connected, disconnected);
     }
 
-    /** Cables and vertical Mainframe racks form the bus; other devices remain endpoints. */
-    static Snapshot inspectCableComponent(World world, BlockPos start, boolean secure) {
-        if (world.getTileEntity(start) instanceof IDataMachine machine && !machine.acceptsDataCable())
-            return inspectMachines(world, Collections.emptySet(), false, secure, start);
-        Set<BlockPos> visitedCables = new HashSet<>(), visitedFrames = new HashSet<>(), endpoints = new HashSet<>();
-        ArrayDeque<BlockPos> pending = new ArrayDeque<>();
-        collectEndpoint(world, start, endpoints);
-        enqueueBus(world, start, pending, visitedCables, visitedFrames);
-        for (EnumFacing side : EnumFacing.VALUES) {
-            BlockPos neighbour = start.offset(side);
-            if (world.isBlockLoaded(start) && world.getBlockState(start).getBlock() instanceof BlockLogicMainframe
-                    && world.isBlockLoaded(neighbour)
-                    && world.getBlockState(neighbour).getBlock() instanceof BlockLogicMainframe
-                    && !side.getAxis().isVertical())
-                continue;
-            enqueueBus(world, neighbour, pending, visitedCables, visitedFrames);
-        }
-        while (!pending.isEmpty()) {
-            BlockPos node = pending.removeFirst();
-            for (EnumFacing side : EnumFacing.VALUES) {
-                BlockPos neighbour = node.offset(side);
-                if (!world.isBlockLoaded(neighbour))
-                    continue;
-                boolean frame = world.getBlockState(neighbour).getBlock() instanceof BlockLogicMainframe;
-                // Adjacent frames join directly only along the stacking axis.
-                if (frame && visitedFrames.contains(node) && !side.getAxis().isVertical())
-                    continue;
-                enqueueBus(world, neighbour, pending, visitedCables, visitedFrames);
-                collectEndpoint(world, neighbour, endpoints);
-            }
-        }
-        endpoints.addAll(visitedFrames);
-        Set<IDataMachine> machines = new HashSet<>();
-        for (BlockPos endpoint : endpoints) {
-            TileEntity tile = world.getTileEntity(endpoint);
-            if (tile instanceof IDataMachine)
-                machines.add((IDataMachine) tile);
-        }
-        return inspectMachines(world, machines, !visitedCables.isEmpty() || !visitedFrames.isEmpty(), secure, start);
-    }
-
-    private static void enqueueBus(World world, BlockPos pos, ArrayDeque<BlockPos> pending, Set<BlockPos> cables,
-            Set<BlockPos> frames) {
-        if (!world.isBlockLoaded(pos))
-            return;
-        if (BlockDataCable.isDataCable(world.getBlockState(pos).getBlock())) {
-            if (cables.add(pos))
-                pending.addLast(pos);
-        } else if (world.getBlockState(pos).getBlock() instanceof BlockLogicMainframe && frames.add(pos))
-            pending.addLast(pos);
-    }
-
-    private static void collectEndpoint(World world, BlockPos pos, Set<BlockPos> endpoints) {
-        if (!world.isBlockLoaded(pos))
-            return;
-        TileEntity tile = world.getTileEntity(pos);
-        if (tile instanceof IDataMachine machine && machine.acceptsDataCable() && !tile.isInvalid())
-            endpoints.add(pos);
-    }
 }

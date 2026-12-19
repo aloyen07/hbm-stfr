@@ -3,6 +3,8 @@ package fun.aloyenz.stfr.reactor.physics;
 /** Mechanical runout persists after core extinction and settles with the braking rotor. */
 public final class StfrRotorRunout {
 
+    private static final Sample STILL = new Sample(0, 0, 0);
+
     private StfrRotorRunout() {
     }
     public static final class Sample {
@@ -17,7 +19,7 @@ public final class StfrRotorRunout {
 
     public static Sample sample(double recovery, double angle, double speed, int axis) {
         if (recovery < 990 || recovery >= 1400 || speed <= 0)
-            return new Sample(0, 0, 0);
+            return STILL;
         double rise = Math.min(1, (recovery - 990) / 10D);
         double settle = Math.sqrt(Math.max(0, (1400 - recovery) / 410D));
         double phase = angle * 4 + axis * .83 + (recovery - 990) * .86;

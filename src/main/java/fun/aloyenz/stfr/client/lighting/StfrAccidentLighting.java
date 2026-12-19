@@ -53,6 +53,7 @@ public final class StfrAccidentLighting {
 
         StfrCoreLight light;
         long lastSeen;
+        final ExposureReadback readback = new ExposureReadback();
         float energy;
         StfrPointShadow shadow;
         StfrEntityShadow entities;
@@ -62,6 +63,11 @@ public final class StfrAccidentLighting {
         }
 
         void dispose() {
+            readback.dispose();
+            disposeShadows();
+        }
+
+        void disposeShadows() {
             if (shadow != null)
                 shadow.dispose();
             if (entities != null)
@@ -215,7 +221,7 @@ public final class StfrAccidentLighting {
                 int shadowQuality = pulse && !continuousCold ? 16 : StfrClientEffectsConfig.quality;
                 int shadowRadius = Math.max(1, Math.round(light.radius));
                 if (s.shadow == null || s.shadow.size != shadowQuality || s.shadow.radius != shadowRadius) {
-                    s.dispose();
+                    s.disposeShadows();
                     s.shadow = new StfrPointShadow(shadowQuality, shadowRadius);
                 }
                 if (lighting) {
@@ -274,15 +280,7 @@ public final class StfrAccidentLighting {
                     GlStateManager.clear(GL11.GL_COLOR_BUFFER_BIT);
                     uniform("measure", 1);
                     quad();
-                    ByteBuffer pixels = BufferUtils.createByteBuffer(16 * 9 * 4);
-                    GL11.glReadPixels(0, 0, 16, 9, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, pixels);
-                    double sum = 0, peak = 0;
-                    for (int i = 0; i < 16 * 9; i++) {
-                        double value = (pixels.get(i * 4) & 255) / 255D;
-                        sum += value;
-                        peak = Math.max(peak, value);
-                    }
-                    s.energy = (float) (sum / (16 * 9) * .75 + peak * .25);
+                    s.energy = s.readback.sample();
                     mc.getFramebuffer().bindFramebuffer(false);
                     GlStateManager.viewport(viewport[0], viewport[1], viewport[2], viewport[3]);
                 }
@@ -419,7 +417,7 @@ public final class StfrAccidentLighting {
             GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
         }
         if (meter == null)
-            meter = new Framebuffer(16, 9, false);
+            meter = new Framebuffer(ExposureReadback.WIDTH, ExposureReadback.HEIGHT, false);
     }
 
     static int compile(Minecraft mc, String file, int type) throws Exception {

@@ -15,6 +15,8 @@ final class StfrAnalyzerMatching {
     }
 
     static boolean matches(IBlockState expected, IBlockState actual, IBlockAccess blocks, BlockPos pos) {
+        if (expected == actual)
+            return true;
         if (expected.getBlock() != actual.getBlock())
             return false;
         if (expected.getBlock() instanceof BlockStairs) {

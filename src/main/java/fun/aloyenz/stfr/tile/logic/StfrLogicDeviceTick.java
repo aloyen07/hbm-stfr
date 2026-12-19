@@ -159,9 +159,8 @@ final class StfrLogicDeviceTick {
             }
             boolean attachedReceiver = receiver instanceof TileEntityLogicDevice
                     && ((TileEntityLogicDevice) receiver).kind() == BlockLogicDevice.Kind.RECEIVER;
-            StfrLogicNetwork.Snapshot snapshot = StfrLogicNetwork.inspect(c.getWorld(), c.getPos());
-            if (attachedReceiver)
-                snapshot = StfrLogicNetwork.inspect(c.getWorld(), receiver.getPos());
+            StfrLogicNetwork.Snapshot snapshot = StfrLogicNetwork.inspect(c.getWorld(),
+                    attachedReceiver ? receiver.getPos() : c.getPos());
             boolean protocol = snapshot.reactor != null && (snapshot.reactor.emergency().selfPending()
                     || snapshot.reactor.runState() == StfrReactor.RunState.SELF_DESTRUCT);
             boolean booting = protocol && !snapshot.reactor.emergency().selfPending()
