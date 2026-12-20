@@ -174,7 +174,7 @@ public final class StfrEmergencyEffects {
         particle(w, point, EnumParticleTypes.FIREWORKS_SPARK, 2, .05, .02);
     }
 
-    private static void particle(World w, Vec3d p, EnumParticleTypes type, int count, double spread, double speed) {
+    static void particle(World w, Vec3d p, EnumParticleTypes type, int count, double spread, double speed) {
         if (w instanceof WorldServer)
             ((WorldServer) w).spawnParticle(type, true, p.x, p.y, p.z, count, spread, spread, spread, speed);
     }

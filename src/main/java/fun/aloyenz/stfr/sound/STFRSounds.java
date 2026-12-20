@@ -80,6 +80,20 @@ public final class STFRSounds {
     }
 
     @SubscribeEvent
+    public static void missingSounds(RegistryEvent.MissingMappings<SoundEvent> event) {
+        // Forge limits getMappings() to the active mod's namespace.
+        for (RegistryEvent.MissingMappings.Mapping<SoundEvent> mapping : event.getMappings())
+            if (isMusicOrVoice(mapping.key.getPath()))
+                mapping.ignore();
+    }
+
+    static boolean isMusicOrVoice(String path) {
+        return path.startsWith("music.") || path.startsWith("failure.music.") || path.equals("reactor.startup_music")
+                || path.startsWith("voice.") || path.startsWith("scene_voice.")
+                || path.startsWith("failure.voicelines.");
+    }
+
+    @SubscribeEvent
     public static void registerSounds(RegistryEvent.Register<SoundEvent> event) {
         event.getRegistry().registerAll(REFUELING);
         event.getRegistry().registerAll(STABILIZER_IMPACT, SLIDE_IN, SLIDE_OUT, CLACK_IN, CLACK_OUT, CAT_BUFFER_STALL,

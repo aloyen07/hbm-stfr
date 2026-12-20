@@ -15,6 +15,12 @@ public final class StfrRotorSyncPacket implements IMessage {
     private BlockPos pos;
     private double angle;
     private int velocity;
+    private int arcSeed;
+
+    public StfrRotorSyncPacket withArcSeed(int seed) {
+        arcSeed = seed;
+        return this;
+    }
     private int runState;
     private int stateTicks;
     private int recoveryTicks;
@@ -74,6 +80,7 @@ public final class StfrRotorSyncPacket implements IMessage {
         destabilizerTicks = buf.readInt();
         coreOpacity = buf.readFloat();
         selfCharge = buf.readFloat();
+        arcSeed = buf.readableBytes() >= 4 ? buf.readInt() : 0;
     }
 
     @Override
@@ -92,6 +99,8 @@ public final class StfrRotorSyncPacket implements IMessage {
         buf.writeInt(destabilizerTicks);
         buf.writeFloat(coreOpacity);
         buf.writeFloat(selfCharge);
+        if (arcSeed != 0)
+            buf.writeInt(arcSeed);
     }
 
     public static final class Handler implements IMessageHandler<StfrRotorSyncPacket, IMessage> {
@@ -105,7 +114,7 @@ public final class StfrRotorSyncPacket implements IMessage {
                 StfrClientVisuals.update(mc.world, message.pos, message.angle, message.velocity, message.runState,
                         message.stateTicks, message.recoveryTicks, message.unstable, message.coreExists,
                         message.electrodeMask, message.digamma, message.destabilizerStage, message.destabilizerTicks,
-                        message.selfCharge, message.coreOpacity);
+                        message.selfCharge, message.coreOpacity, message.arcSeed);
             });
             return null;
         }

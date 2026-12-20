@@ -25,6 +25,7 @@ final class StfrEmergencyPersistence {
         tag.setInteger("stage", c.stage);
         if (c.rotorSoundAge > 0)
             tag.setInteger("rotorSoundAge", c.rotorSoundAge);
+        tag.setInteger("arcSeed", c.arcSeed);
         if (c.overheatRotorSpeed != 0)
             tag.setInteger("overheatRotorSpeed", c.overheatRotorSpeed);
         if (c.manualNetwork != null)
@@ -80,6 +81,7 @@ final class StfrEmergencyPersistence {
         c.manualNetwork = tag.hasUniqueId("manualNetwork") ? tag.getUniqueId("manualNetwork") : null;
         c.stage = Math.max(0, Math.min(5, tag.getInteger("stage")));
         c.rotorSoundAge = Math.max(0, tag.getInteger("rotorSoundAge"));
+        c.arcSeed = tag.getInteger("arcSeed");
         c.overheatRotorSpeed = Math.max(0, tag.getInteger("overheatRotorSpeed"));
         c.recovery = Math.max(0, tag.getInteger("recovery"));
         c.recovering = tag.getBoolean("recovering") || c.recovery > 0;

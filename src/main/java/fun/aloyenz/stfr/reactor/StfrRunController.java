@@ -103,7 +103,7 @@ public final class StfrRunController {
                 || r.runState == RunState.STARTUP_CONFIRMED && r.stateTicks >= 860
                 || r.runState == RunState.SHUTDOWN && r.stateTicks <= 240))
             StfrReactorSimulation.tickSimulation(r, world);
-        else if (r.runState == RunState.TURBINE_OVERHEAT)
+        else if (r.runState == RunState.TURBINE_OVERHEAT && !StfrTurbineOverheat.nominal(r.stateTicks))
             StfrAnnouncementController.tickOperatingAlarms(r, world);
         if (world.getTotalWorldTime() % 5 == 0)
             r.resources.cooling().sample();

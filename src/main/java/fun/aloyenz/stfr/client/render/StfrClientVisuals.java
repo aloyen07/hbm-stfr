@@ -133,6 +133,11 @@ public final class StfrClientVisuals {
             if (state.runState == StfrReactor.RunState.CORE_VAPORIZING.getId()) {
                 StfrSteamParticle.emit(world, BlockPos.fromLong(entry.getKey()), (int) (state.ticks + elapsed));
             }
+            if (state.runState == StfrReactor.RunState.TURBINE_OVERHEAT.getId()) {
+                int age = (int) (state.ticks + elapsed) - StfrTurbineOverheat.VENT;
+                if (age >= 0 && age < 90)
+                    StfrSteamParticle.vent(world, BlockPos.fromLong(entry.getKey()), age);
+            }
             boolean shutdown = state.runState == StfrReactor.RunState.SHUTDOWN_FAILURE.getId()
                     && state.recoveryTicks == 0 && state.ticks + elapsed >= 4950 && state.ticks + elapsed < 5300;
             if (state.runState == StfrReactor.RunState.SELF_DESTRUCT.getId() && state.ticks + elapsed >= 3320)
@@ -175,7 +180,7 @@ public final class StfrClientVisuals {
 
     public static void update(World world, BlockPos center, double angle, int velocity, int runState, int ticks,
             int recoveryTicks, boolean unstable, boolean coreExists, int electrodeMask, boolean digamma,
-            int destabilizerStage, int destabilizerTicks, float selfCharge, float coreOpacity) {
+            int destabilizerStage, int destabilizerTicks, float selfCharge, float coreOpacity, int arcSeed) {
         if (currentWorld != world) {
             STATES.clear();
             currentWorld = world;
@@ -185,6 +190,7 @@ public final class StfrClientVisuals {
         Snapshot next = new Snapshot(angle, velocity, runState, ticks, recoveryTicks, unstable, coreExists,
                 electrodeMask, digamma, destabilizerStage, destabilizerTicks, selfCharge, coreOpacity, previousOpacity,
                 world.getTotalWorldTime());
+        next.arcSeed = arcSeed;
         if (previous != null)
             next.plasmaRadius = previous.plasmaRadius;
         STATES.put(center.toLong(), next);
@@ -364,7 +370,7 @@ public final class StfrClientVisuals {
                                     ? state.ticks + (int) elapsed
                                     : state.ticks,
                             state.recoveryTicks > 0 ? state.recoveryTicks + elapsed : 0, state.destabilizerStage,
-                            state.destabilizerTicks + elapsed, angle(world, center, partial));
+                            state.destabilizerTicks + elapsed, angle(world, center, partial), state.arcSeed);
                 List<StfrElectrodes.Chain> electrodes = new ArrayList<>();
                 for (StfrElectrodes.Chain chain : StfrElectrodes.chains())
                     if ((state.electrodeMask & 1 << (chain.direction.ordinal() * 5 + chain.index + 1)) != 0
@@ -391,6 +397,7 @@ public final class StfrClientVisuals {
 
         double plasmaRadius;
         final double angle;
+        int arcSeed;
         final int velocity, runState, ticks, recoveryTicks;
         final boolean unstable;
         final boolean coreExists, digamma;

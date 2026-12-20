@@ -13,12 +13,27 @@ import fun.aloyenz.stfr.structure.StfrStructureTemplate;
 final class StfrTurbineOverheatTest {
 
     @Test
+    void dischargeAndFalseRecoveryFollowMusic() {
+        assertTrue(nominal(2108));
+        assertTrue(canRecover(2200));
+        assertFalse(nominal(2300));
+        for (int seed = 0; seed < 128; seed++) {
+            assertEquals(1, Integer.bitCount(arcMask(seed, 1340)));
+            int mask = arcMask(seed, 2300);
+            assertTrue(Integer.bitCount(mask) >= 2 && Integer.bitCount(mask) <= 5);
+            assertEquals(mask, arcMask(seed, 2270));
+            assertEquals(mask, arcMask(seed, 2349));
+            assertEquals(0, arcMask(seed, 2350));
+        }
+    }
+
+    @Test
     void recoveryClosesBeforeDetonationAndAnnouncedCountdownsAreExact() {
-        assertFalse(canRecover(779));
-        assertTrue(canRecover(780));
-        assertTrue(canRecover(2860));
-        assertFalse(canRecover(2861));
-        assertEquals(0, countdownSeconds(LOCKOUT - 2400));
+        assertFalse(canRecover(763));
+        assertTrue(canRecover(764));
+        assertTrue(canRecover(3259));
+        assertFalse(canRecover(3260));
+        assertEquals(120, countdownSeconds(LOCKOUT - 2400));
         assertEquals(90, countdownSeconds(LOCKOUT - 1800));
         assertEquals(60, countdownSeconds(LOCKOUT - 1200));
         assertEquals(30, countdownSeconds(LOCKOUT - 600));
@@ -33,21 +48,21 @@ final class StfrTurbineOverheatTest {
     @Test
     void rotorAndCoreAnimationReachTheScheduledBoundaries() {
         assertEquals(100, rotorSpeed(0, 100));
-        assertEquals(0, rotorSpeed(125, 100));
+        assertEquals(0, rotorSpeed(120, 100));
         assertEquals(35, rotorSpeed(657, 100));
-        assertEquals(35, rotorSpeed(779, 100));
-        assertEquals(600, rotorSpeed(785, 100));
-        assertEquals(0, rotorSpeed(2861, 100));
+        assertEquals(35, rotorSpeed(763, 100));
+        assertEquals(600, rotorSpeed(769, 100));
+        assertEquals(0, rotorSpeed(3260, 100));
         assertTrue(backgroundVibration(LOCKOUT) > 0);
         assertTrue(backgroundVibration(FULL_SIZE) > backgroundVibration(DEBRIS));
-        assertEquals(4, radius(3270) * 2);
-        assertEquals(10, radius(3664) * 2);
-        assertEquals(StfrStructureTemplate.SIZE, radius(3900) * 2);
+        assertEquals(4, radius(3540) * 2);
+        assertEquals(10, radius(3836) * 2);
+        assertEquals(StfrStructureTemplate.SIZE, radius(4028) * 2);
     }
 
     @Test
     void sirenFollowsIrreversibleGrowthAndEndsAtDetonation() {
-        assertTrue(SIREN >= GROWTH + 120);
+        assertEquals(GROWTH, SIREN);
         int repeats = 0;
         for (int tick = 0; tick <= DETONATION + 253; tick++) {
             if (!sirenDue(tick))
@@ -55,8 +70,8 @@ final class StfrTurbineOverheatTest {
             assertEquals(SIREN + repeats * 253, tick);
             repeats++;
         }
-        assertEquals(3, repeats);
-        assertEquals(DETONATION, SIREN + repeats * 253);
+        assertEquals(4, repeats);
+        assertEquals(4220, DETONATION);
     }
 
     @Test
@@ -78,6 +93,12 @@ final class StfrTurbineOverheatTest {
         for (String language : new String[]{"ru", "en"})
             assertNotNull(getClass().getResource(
                     "/assets/hbmstfr/sounds/voice/" + language + "/scene.turbine_overheat.lockout_60.ogg"));
+        for (String id : new String[]{"arc", "vent", "nominal", "relapse", "lockout_120"}) {
+            assertTrue(StfrVoiceCatalog.contains(key + id));
+            for (String language : new String[]{"ru", "en"})
+                assertNotNull(getClass().getResource(
+                        "/assets/hbmstfr/sounds/voice/" + language + "/scene.turbine_overheat." + id + ".ogg"));
+        }
         assertFalse(StfrVoiceCatalog.contains(key + "instructions"));
     }
 }

@@ -1058,6 +1058,26 @@
         ]
       }
     },
+      "scene.turbine_overheat.arc": {
+        "ru": "Пробой магнитного поля. Покиньте роторы.",
+        "en": "Magnetic field breakdown. Clear the rotors."
+      },
+      "scene.turbine_overheat.vent": {
+        "ru": "Аварийный сброс давления.",
+        "en": "Emergency pressure relief initiated."
+      },
+      "scene.turbine_overheat.nominal": {
+        "ru": "Показатели возвращаются к исходным значениям. Ядро проявляет признаки стабилизации.",
+        "en": "Readings are returning to baseline. The core shows signs of stabilization."
+      },
+      "scene.turbine_overheat.relapse": {
+        "ru": "Срыв стабилизации. Угроза потери удержания ядра.",
+        "en": "Stabilization failed. Core containment at risk."
+      },
+      "scene.turbine_overheat.lockout_120": {
+        "ru": "До полного отказа стабилизаторов две минуты.",
+        "en": "Two minutes until total stabilizer failure."
+      },
     "scene.turbine_overheat.pressure": {
       "ru": "Давление ядра быстро растёт из-за асимметрии стабилизации.",
       "en": "Core pressure is rising rapidly due to asymmetric stabilization.",

@@ -16,7 +16,7 @@ final class StfrMusicSound extends PositionedSound implements ITickableSound {
         this.pitch = Math.max(.01F, pitch);
         followListener();
         attenuationType = AttenuationType.NONE;
-        volume = StfrClientVoice.speaking() ? .32F : 1F;
+        volume = StfrClientVoice.shouldDuckMusic() ? .32F : 1F;
     }
 
     public boolean isDonePlaying() {
@@ -34,7 +34,7 @@ final class StfrMusicSound extends PositionedSound implements ITickableSound {
 
     public void update() {
         followListener();
-        float target = StfrClientVoice.speaking() ? .32F : 1F;
+        float target = StfrClientVoice.shouldDuckMusic() ? .32F : 1F;
         volume += (target - volume) * (target < volume ? .45F : .08F);
     }
 }

@@ -100,7 +100,9 @@ public final class RenderReactorCore {
             }
             if (state == StfrReactor.RunState.TURBINE_OVERHEAT) {
                 beam = StfrTurbineOverheat.reserveBeams(ticks) ? 1 : 0;
-                shield = 1 - StfrTurbineOverheat.progress(ticks, 0, StfrTurbineOverheat.SHIELD_LOST);
+                shield = StfrTurbineOverheat.nominal(ticks)
+                        ? .8
+                        : 1 - StfrTurbineOverheat.progress(ticks, 0, StfrTurbineOverheat.SHIELD_LOST);
                 if (ticks >= StfrTurbineOverheat.LOCKOUT)
                     fuel = 0;
             }
@@ -187,7 +189,10 @@ public final class RenderReactorCore {
         if (vaporizing)
             coreRadius = StfrCoreVaporizingState.coreRadius(ticks);
         else if (overheat)
-            coreRadius = StfrTurbineOverheat.radius(sceneTick);
+            coreRadius = StfrTurbineOverheat.radius(sceneTick)
+                    * (sceneTick >= StfrTurbineOverheat.LIGHTNING && sceneTick < StfrTurbineOverheat.GROWTH
+                            ? 1 + .09 * Math.sin(sceneTick * .8)
+                            : 1);
         else
             coreRadius = Math.min(coreRadius, shieldRadius - .12D);
         // The red core is solid: write its depth before translucent scan rings and

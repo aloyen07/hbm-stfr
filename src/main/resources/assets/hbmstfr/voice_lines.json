@@ -919,6 +919,10 @@
     "ru": "Значительные повреждения систем! Не удаётся получить параметры ядра.",
     "en": "Major System Damage! Unable To Retrieve Reactor Core Vitals"
   },
+  "message.hbmstfr.scene.turbine_overheat.arc": {
+    "ru": "Пробой магнитного поля. Покиньте роторы.",
+    "en": "Magnetic field breakdown. Clear the rotors."
+  },
   "message.hbmstfr.scene.turbine_overheat.backup_online": {
     "ru": "Резервные системы подключены. Попытка стабилизации турбин.",
     "en": "Backup systems online. Attempting turbine stabilization."
@@ -935,6 +939,10 @@
     "ru": "Полный отказ стабилизаторов. Всем немедленно эвакуироваться.",
     "en": "Total stabilizer failure. All personnel evacuate immediately."
   },
+  "message.hbmstfr.scene.turbine_overheat.lockout_120": {
+    "ru": "До полного отказа стабилизаторов две минуты.",
+    "en": "Two minutes until total stabilizer failure."
+  },
   "message.hbmstfr.scene.turbine_overheat.lockout_30": {
     "ru": "Тридцать секунд.",
     "en": "Thirty seconds."
@@ -947,9 +955,17 @@
     "ru": "Девяносто секунд.",
     "en": "Ninety seconds."
   },
+  "message.hbmstfr.scene.turbine_overheat.nominal": {
+    "ru": "Показатели возвращаются к исходным значениям. Ядро проявляет признаки стабилизации.",
+    "en": "Readings are returning to baseline. The core shows signs of stabilization."
+  },
   "message.hbmstfr.scene.turbine_overheat.pressure": {
     "ru": "Давление ядра быстро растёт из-за асимметрии стабилизации.",
     "en": "Core pressure is rising rapidly due to asymmetric stabilization."
+  },
+  "message.hbmstfr.scene.turbine_overheat.relapse": {
+    "ru": "Срыв стабилизации. Угроза потери удержания ядра.",
+    "en": "Stabilization failed. Core containment at risk."
   },
   "message.hbmstfr.scene.turbine_overheat.stabilizers_failed": {
     "ru": "Критический отказ стабилизаторов. Управление ядром недоступно.",
@@ -962,5 +978,9 @@
   "message.hbmstfr.scene.turbine_overheat.unstable": {
     "ru": "Обнаружена критическая нестабильность ядра.",
     "en": "Critical core instability detected."
+  },
+  "message.hbmstfr.scene.turbine_overheat.vent": {
+    "ru": "Аварийный сброс давления.",
+    "en": "Emergency pressure relief initiated."
   }
 }

@@ -480,5 +480,15 @@
   "ru/autopilot.resources": "bc43477af2f9e8a35bb32584fc36b7407d5e9808595d75177042e2ae3d064852",
   "ru/autopilot.recovered": "328dc04bafe95ee610b2bbff15d732d240cf8edf0ea7385406bff459a5364012",
   "ru/autopilot.panic": "2820b64835c45e1792932932036cb8ffbd9316e168bbe3a8269e55b55f982b20",
-  "ru/autopilot.unload": "db0367a2191865bcf421df6a46623d949551f0a8cc63dc03d2b1ff0988928450"
+  "ru/autopilot.unload": "db0367a2191865bcf421df6a46623d949551f0a8cc63dc03d2b1ff0988928450",
+  "ru/scene.turbine_overheat.arc": "df133f856ebbfcb6d724e7da9855b6ac3158ac0b4d755f3ab737b6fa636e1bda",
+  "en/scene.turbine_overheat.arc": "03966c822c57675078af20efec673b396dd02c5695050e5b0b5d0f9735ae8b8f",
+  "ru/scene.turbine_overheat.lockout_120": "923df5ddd80e61f9565fd4b41ce1eb760e0604864ebe3143132a07c66284cdf6",
+  "en/scene.turbine_overheat.lockout_120": "932074c7c7f6db837a208aa80529e38dd2a8c87220c8bc965508065d988d7a31",
+  "ru/scene.turbine_overheat.nominal": "c247ceae2fd5b9134d23175d80c4effdb25a2e8f56e237badf9a5b0da5ec4a57",
+  "en/scene.turbine_overheat.nominal": "7c355ea3b4969387901896fed691aa8a5a055e11ec99918d74b8ef5db3b4f18f",
+  "ru/scene.turbine_overheat.relapse": "f9ae8707b61bb0ed1cc89761cb8aebe5e62d8052c851c0cbd728467199d59f00",
+  "en/scene.turbine_overheat.relapse": "6a425e8fd08606747672e4c913f7716241f942ce16f0a6197e27cc4d3704a7dd",
+  "ru/scene.turbine_overheat.vent": "e778333c96d008fb6ff2763b399f5e6b060f3ed968b37dc1b6dfc92275c1e266",
+  "en/scene.turbine_overheat.vent": "3a71c5670b93b8f6d19af2f0ba6dfae9dab13b6b759943445967bc0f5a07cba1"
 }

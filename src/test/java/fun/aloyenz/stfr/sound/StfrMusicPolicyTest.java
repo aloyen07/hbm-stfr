@@ -15,6 +15,16 @@ import org.junit.jupiter.api.Test;
 class StfrMusicPolicyTest {
 
     @Test
+    void onlyMusicAndVoicePathsCanBeRetiredSilently() {
+        for (String path : new String[]{"music.old", "failure.music.old", "reactor.startup_music", "voice.ru.old",
+                "scene_voice.old", "failure.voicelines.old"})
+            assertTrue(STFRSounds.isMusicOrVoice(path), path);
+        for (String path : new String[]{"alarms.old", "failure.explosion.old", "effects.music.old",
+                "reactor.startup_music_extra", "voice_chat.old", "musicbox.old"})
+            assertFalse(STFRSounds.isMusicOrVoice(path), path);
+    }
+
+    @Test
     void braamCanPlayOverMusicAndDoesNotBlockMusic() {
         String braam = "hbmstfr:effects.braam", music = "hbmstfr:music.hacknet_ost_panic_track";
         assertTrue(StfrMusicPolicy.accent(braam));

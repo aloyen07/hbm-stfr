@@ -4,6 +4,7 @@ import java.util.Random;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityFallingBlock;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
@@ -14,6 +15,7 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -129,18 +131,40 @@ final class StfrReactorEffects {
                     player.attackEntityFrom(DamageSource.MAGIC, 4F);
             }
         }
-        if (tick < StfrTurbineOverheat.DEBRIS || !r.failure.allowsPhysical(world, StfrFailureEffects.STRUCTURE))
+        if (tick < StfrTurbineOverheat.DEBRIS)
+            return;
+        double reach = radius + 6;
+        if (r.failure.allowsPhysical(world, StfrFailureEffects.SHOCKWAVE))
+            attract(r, world, reach, tick);
+        if (!r.failure.allowsPhysical(world, StfrFailureEffects.STRUCTURE))
             return;
         // Sample successive portions of the shell, limiting block updates and entity spawns.
         Random random = new Random(r.center.toLong() ^ tick * 0x9E3779B97F4A7C15L);
         int removed = 0;
-        int bound = (int) Math.ceil(radius + 3);
+        int bound = (int) Math.ceil(reach);
         for (int i = 0; i < 64 && removed < 3; i++) {
             BlockPos pos = r.center.add(random.nextInt(bound * 2 + 1) - bound, random.nextInt(bound * 2 + 1) - bound,
                     random.nextInt(bound * 2 + 1) - bound);
             double distance = Math.sqrt(pos.distanceSq(r.center));
-            if (Math.abs(distance - radius) <= 3 && ejectOverheatBlock(r, world, pos, true))
+            if (distance >= radius - 3 && distance <= reach && ejectOverheatBlock(r, world, pos, true))
                 removed++;
+        }
+    }
+
+    private static void attract(StfrReactor r, World world, double reach, int tick) {
+        Vec3d center = new Vec3d(r.center).add(.5, .5, .5);
+        double force = .01
+                + .075 * StfrTurbineOverheat.progress(tick, StfrTurbineOverheat.DEBRIS, StfrTurbineOverheat.FULL_SIZE);
+        for (Entity entity : world.getEntitiesWithinAABB(Entity.class, new AxisAlignedBB(r.center).grow(reach))) {
+            if (entity instanceof EntityPlayer
+                    && (((EntityPlayer) entity).isSpectator() || ((EntityPlayer) entity).capabilities.isCreativeMode))
+                continue;
+            Vec3d delta = center.subtract(entity.getEntityBoundingBox().getCenter());
+            if (delta.lengthSquared() > reach * reach)
+                continue;
+            Vec3d impulse = delta.normalize().scale(force);
+            entity.addVelocity(impulse.x, impulse.y, impulse.z);
+            entity.velocityChanged = true;
         }
     }
 

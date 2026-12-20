@@ -19,12 +19,14 @@ import fun.aloyenz.stfr.block.STFRBlocks;
 import fun.aloyenz.stfr.network.packet.StfrCoreFlashPacket;
 import fun.aloyenz.stfr.network.packet.StfrVoicePacket;
 import fun.aloyenz.stfr.reactor.effects.StfrEmergencyEffects;
+import fun.aloyenz.stfr.reactor.effects.StfrRotorArc;
 import fun.aloyenz.stfr.reactor.world.StfrAdvancements;
 import fun.aloyenz.stfr.sound.StfrSceneSounds;
 import fun.aloyenz.stfr.structure.StfrRadialSymmetry;
 
 final class StfrTurbineOverheatState {
 
+    private static final String TRACK = "music.alexandr_zhelanov_soul_ripper";
     private static final String ROTOR_SOUND = "rumbling";
     private static final String TEXT = "message.hbmstfr.scene.turbine_overheat.";
 
@@ -33,10 +35,11 @@ final class StfrTurbineOverheatState {
 
     static void enter(StfrEmergencyController c, World world) {
         StfrAdvancements.grant(world, c.r.center, "turbine_overheat");
+        c.arcSeed = world.rand.nextInt();
         c.overheatRotorSpeed = c.r.rotorVelocity();
         c.rotorSoundAge = 0;
         c.r.failure().crashMainframes(world, RESERVE);
-        c.music(world, "music.carpenter_brut_turbo_killer", 16, 1);
+        c.music(world, TRACK, 16, 1);
         c.burst(world);
         if (c.overheatRotorSpeed > 0)
             c.sound(world, ROTOR_SOUND, SoundCategory.AMBIENT, 3, .8F);
@@ -47,17 +50,33 @@ final class StfrTurbineOverheatState {
         c.r.emergencyTick(tick, rotorSpeed(tick, c.overheatRotorSpeed));
         c.r.emergencyStopOutput();
         c.r.failure().decayBroadcastLoad(world);
-        if (tick < DETONATION)
+        if (tick < DETONATION) {
+            // Saves made during an older version of the scene may reference a retired track.
+            if (!c.music.isEmpty())
+                c.music = TRACK;
             c.resumeMusic(world);
+        }
         if (tick <= SHIELD_LOST)
             c.r.core().loseShieldFraction(1D / (SHIELD_LOST - tick + 1));
 
+        if (tick == DETONATION) {
+            c.r.detonateTurbineOverheat(world);
+            return;
+        }
+        event(c, world, tick);
+        effects(c, world, tick);
+    }
+
+    private static void event(StfrEmergencyController c, World world, int tick) {
         switch (tick) {
             case 58 -> say(c, world, "stabilizers_failed", 3);
             case ROTORS_STOP -> stopRotorSound(c, world);
-            case 185 -> c.burst(world);
-            case 259 -> say(c, world, "connect_backup", 1);
+            case BACKUP -> {
+                c.burst(world);
+                say(c, world, "connect_backup", 1);
+            }
             case RESERVE -> {
+                c.burst(world);
                 c.sound(world, "charge_up.motor_rampup", SoundCategory.AMBIENT, 4, .85F);
                 say(c, world, "backup_online", 1);
             }
@@ -69,6 +88,27 @@ final class StfrTurbineOverheatState {
                 c.particles(world, c.r.center, EnumParticleTypes.EXPLOSION_LARGE, 14, .75, .12);
                 say(c, world, "unstable", 3);
                 say(c, world, "instructions", 0);
+            }
+            case ARC, RELAPSE -> {
+                boolean relapse = tick == RELAPSE;
+                c.sound(world, relapse ? "explosion.huge_explosion" : "explosion.shieldboom", SoundCategory.AMBIENT, 12,
+                        relapse ? .9F : 1.1F);
+                c.particles(world, c.r.center, EnumParticleTypes.EXPLOSION_HUGE, relapse ? 5 : 2, 1.5, 0);
+                c.particles(world, c.r.center, EnumParticleTypes.FIREWORKS_SPARK, 180, 1, .75);
+                StfrCoreFlashPacket.selfDestruct(world, c.r.center, relapse ? 1.85F : 1.55F, 155, 0);
+                world.playSound(null, c.r.center, SoundEvents.ENTITY_LIGHTNING_THUNDER, SoundCategory.WEATHER, 4, 1);
+                c.r.failure().shake(world, 128, relapse ? 40 : 32, 125, relapse ? 16 : 12);
+                say(c, world, tick == ARC ? "arc" : "relapse", 3);
+            }
+            case VENT -> {
+                world.playSound(null, c.r.center, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 6, .6F);
+                say(c, world, "vent", 1);
+            }
+            case NOMINAL -> {
+                c.sound(world, "explosion.huge_explosion", SoundCategory.AMBIENT, 8, 1);
+                c.particles(world, c.r.center, EnumParticleTypes.EXPLOSION_HUGE, 2, 1, 0);
+                stopRunningRotors(c, world);
+                say(c, world, "nominal", 1);
             }
             case LIGHTNING -> say(c, world, "pressure", 3);
             case LOCKOUT -> {
@@ -87,10 +127,6 @@ final class StfrTurbineOverheatState {
             case RED_LIGHT -> flash(c, world, 1.7F, 210);
             case GROWTH -> say(c, world, "diameter", 3);
             case FOUR_BLOCKS -> flash(c, world, 1F, 125);
-            case DETONATION -> {
-                c.r.detonateTurbineOverheat(world);
-                return;
-            }
             default -> {
             }
         }
@@ -98,7 +134,11 @@ final class StfrTurbineOverheatState {
         if (countdown > 0)
             say(c, world, "lockout_" + countdown, 1);
 
-        if (tick % 4 == 0) {
+    }
+
+    private static void effects(StfrEmergencyController c, World world, int tick) {
+        StfrRotorArc.tick(c.r, world, c.arcSeed, tick);
+        if (tick % 4 == 0 && !nominal(tick)) {
             c.particles(world, c.r.center, EnumParticleTypes.FLAME, 20, .5, .06);
             c.particles(world, c.r.center, EnumParticleTypes.SMOKE_LARGE, 8, .5, .01);
             EnumParticleTypes rotorParticle = tick < RESERVE || tick >= LOCKOUT
@@ -112,7 +152,7 @@ final class StfrTurbineOverheatState {
                 if (age >= 0 && age < 20 && age % 4 == 0 && restartMode(c.r.center.toLong(), side.ordinal()) == 2)
                     c.particles(world, c.r.center.offset(side, 9), EnumParticleTypes.FLAME, 12, .4, .1);
             }
-        if (canRecover(tick))
+        if (canRecover(tick) && !nominal(tick))
             runningRotors(c, world, 6);
         if (sirenDue(tick))
             c.sound(world, "alarms.airraidsiren", SoundCategory.AMBIENT, 8, 1.037F);

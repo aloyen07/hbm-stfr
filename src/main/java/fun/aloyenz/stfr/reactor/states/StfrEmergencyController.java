@@ -39,6 +39,8 @@ public final class StfrEmergencyController {
     final StfrReactor r;
     int stage, recovery;
     int overheatRotorSpeed;
+    int arcSeed;
+
     int rotorSoundAge;
     boolean manualFailed, selfWasOffline, internalWarning, recovering;
     UUID manualNetwork;
@@ -56,6 +58,10 @@ public final class StfrEmergencyController {
         r = reactor;
     }
 
+    public int arcSeed() {
+        return arcSeed;
+    }
+
     public int recoveryTicks() {
         return recovering ? Math.max(1, recovery) : 0;
     }
@@ -65,7 +71,7 @@ public final class StfrEmergencyController {
     }
 
     public void reset() {
-        stage = recovery = overheatRotorSpeed = rotorSoundAge = 0;
+        stage = recovery = arcSeed = overheatRotorSpeed = rotorSoundAge = 0;
         manualFailed = selfWasOffline = internalWarning = recovering = false;
         lenses.clear();
         manualNetwork = null;

@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
@@ -27,6 +28,30 @@ public final class StfrSteamParticle extends Particle {
         int stride = 1 << mc.gameSettings.particleSetting;
         for (int i = tick % stride; i < StfrSteamJets.count(tick); i += stride)
             mc.effectRenderer.addEffect(new StfrSteamParticle(world, center, tick, StfrSteamJets.direction(tick, i)));
+    }
+
+    public static void vent(World world, BlockPos center, int age) {
+        Minecraft mc = Minecraft.getMinecraft();
+        int stride = 1 << mc.gameSettings.particleSetting;
+        for (EnumFacing axis : EnumFacing.VALUES) {
+            BlockPos hub = center.offset(axis, 9);
+            int port = 0;
+            for (EnumFacing side : EnumFacing.VALUES) {
+                if (side.getAxis() == axis.getAxis())
+                    continue;
+                if ((age + port++) % stride != 0)
+                    continue;
+                BlockPos outlet = hub.offset(side, 2);
+                Vec3d outward = new Vec3d(side.getDirectionVec());
+                Vec3d tangent = outward.crossProduct(new Vec3d(axis.getDirectionVec()));
+                int count = age < 10 ? 2 : age < 65 || age % 2 == 0 ? 1 : 0;
+                for (int i = 0; i < count; i++) {
+                    double spread = .24 * Math.sin(age * 2.4 + port + i * 3);
+                    Vec3d direction = outward.add(tangent.scale(spread)).normalize();
+                    mc.effectRenderer.addEffect(new StfrSteamParticle(world, outlet, -1, direction));
+                }
+            }
+        }
     }
 
     private StfrSteamParticle(World world, BlockPos center, int tick, Vec3d direction) {
@@ -59,7 +84,9 @@ public final class StfrSteamParticle extends Particle {
         float size = .1F * particleScale;
         float spread = size * (drifting ? 1.15F : .85F);
         float alpha = particleAlpha;
-        double clearance = StfrCoreVaporizingState.steamClearance(birthTick + particleAge + partial);
+        double clearance = birthTick < 0
+                ? 0
+                : StfrCoreVaporizingState.steamClearance(birthTick + particleAge + partial);
         if (clearance > 0) {
             // Project the shield onto the plane through this puff, accounting for its full footprint.
             double cx = center.getX() + .5 - interpPosX;

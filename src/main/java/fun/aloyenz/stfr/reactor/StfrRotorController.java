@@ -248,7 +248,8 @@ final class StfrRotorController {
                     new StfrRotorSyncPacket(r.center, r.rotorAngleUnits * 0.001D, r.rotorVelocity, r.runState.getId(),
                             r.stateTicks, r.emergencyState() ? r.emergency.recoveryTicks() : r.failure.recoveryTicks(),
                             r.unstable(), r.core.exists(), r.electrodeMask(), r.digammaActive, r.destabilizerStage,
-                            r.destabilizerTicks, r.emergency.selfChargeFraction(), r.ignitionOpacity()),
+                            r.destabilizerTicks, r.emergency.selfChargeFraction(), r.ignitionOpacity())
+                            .withArcSeed(r.runState == RunState.TURBINE_OVERHEAT ? r.emergency.arcSeed() : 0),
                     new NetworkRegistry.TargetPoint(world.provider.getDimension(), r.center.getX(), r.center.getY(),
                             r.center.getZ(), 160));
             r.lastSentVisualState = r.runState;

@@ -25,6 +25,11 @@
   Operators can disable automatic emergency shutdown.
 - Expanded the in-game guidebook with construction instructions and reactor operating lessons.
 
+**Audio**
+
+- Music now starts fading back in 4 seconds before a voice clip ends by default, reducing the pause after speech.
+  In “STFR emergency core effects”, you can adjust this timing or turn off music ducking entirely.
+
 **Performance**
 
 - Devices on the same cable network now share scan results each tick. Fluid ports also reuse reactor section checks.
@@ -51,6 +56,12 @@
   III уровень умеет подключать резервное топливо и начинать штатную остановку.
   Оператор может отключить автоматическую остановку при критических отклонениях.
 - В игровом руководстве появились новые инструкции по сборке и уроки по управлению реактором.
+
+**Звук**
+
+- Громкость музыки теперь плавно восстанавливается раньше, чтобы сократить паузу после голосового оповещения.
+  По умолчанию громкость начинает расти за 4 секунды до конца записи. В настройках «Эффекты аварийного ядра STFR»
+  можно изменить этот интервал или полностью отключить приглушение музыки.
 
 **Производительность**
 

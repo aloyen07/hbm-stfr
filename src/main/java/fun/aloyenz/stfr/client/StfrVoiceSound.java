@@ -10,23 +10,33 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
+import fun.aloyenz.stfr.sound.StfrVoiceDuration;
+
 /** Gain and centered/directional mode are immutable for the entire recording. */
 final class StfrVoiceSound extends PositionedSound implements ITickableSound {
 
     private final boolean centered;
     private final World world;
     private boolean done;
-    StfrVoiceSound(ResourceLocation sound, BlockPos source, float gain, boolean centered) {
+    private final double duration;
+    private int elapsedTicks;
+
+    boolean shouldDuckMusic(float lead) {
+        return StfrVoiceDuration.duck(duration, elapsedTicks, lead);
+    }
+
+    StfrVoiceSound(ResourceLocation sound, BlockPos source, float gain, boolean centered, double duration) {
         super(sound, SoundCategory.VOICE);
         this.world = Minecraft.getMinecraft().world;
         this.centered = centered;
+        this.duration = duration;
         this.volume = gain;
         // Keep world panning without the engine's additional distance attenuation.
         this.attenuationType = AttenuationType.NONE;
         xPosF = source.getX() + .5F;
         yPosF = source.getY() + .5F;
         zPosF = source.getZ() + .5F;
-        update();
+        followListener();
     }
 
     public boolean isDonePlaying() {
@@ -34,6 +44,11 @@ final class StfrVoiceSound extends PositionedSound implements ITickableSound {
     }
 
     public void update() {
+        elapsedTicks++;
+        followListener();
+    }
+
+    private void followListener() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.world != world) {
             done = true;

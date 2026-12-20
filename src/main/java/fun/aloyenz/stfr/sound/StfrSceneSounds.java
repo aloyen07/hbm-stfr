@@ -62,7 +62,7 @@ public final class StfrSceneSounds {
         add("explosion.shieldboom");
         add("explosion.vapor_impact");
         add("music.carpenter_brut_run_sally_run");
-        add("music.carpenter_brut_turbo_killer");
+        add("music.alexandr_zhelanov_soul_ripper");
         add("music.hacknet_labyrinths_ogre_snidelywhiplash");
         add("music.hacknet_music_end");
         add("music.hacknet_ost_carpenter_brut");

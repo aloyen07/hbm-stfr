@@ -1,5 +1,7 @@
 package fun.aloyenz.stfr.client.render.effect;
 
+import static fun.aloyenz.stfr.reactor.physics.StfrTurbineOverheat.*;
+
 import java.util.Random;
 
 import net.minecraft.client.renderer.*;
@@ -11,13 +13,15 @@ import org.lwjgl.opengl.GL11;
 
 import fun.aloyenz.stfr.reactor.StfrReactor;
 import fun.aloyenz.stfr.reactor.effects.StfrEmergencyEffects;
+import fun.aloyenz.stfr.reactor.effects.StfrRotorArc;
 import fun.aloyenz.stfr.structure.StfrElectrodes;
 
 /** Contingency rays and purge flares share the existing core renderer. */
 public final class RenderStfrEmergencyEffects {
 
     public static void render(World world, BlockPos center, double cx, double cy, double cz, StfrReactor.RunState state,
-            int tick, double recovery, int destabilizerStage, double destabilizerTicks, double rotorAngle) {
+            int tick, double recovery, int destabilizerStage, double destabilizerTicks, double rotorAngle,
+            int arcSeed) {
         int count = recovery > 0 || state == StfrReactor.RunState.SELF_DESTRUCT
                 ? 0
                 : StfrEmergencyEffects.rays(state, tick);
@@ -27,7 +31,11 @@ public final class RenderStfrEmergencyEffects {
         boolean overload = state == StfrReactor.RunState.SELF_DESTRUCT && tick >= 2800;
         boolean digammaSpin = state == StfrReactor.RunState.ONLINE && destabilizerStage >= 2 && destabilizerStage <= 5;
         boolean digammaArc = digammaSpin && destabilizerStage == 5;
-        if (count == 0 && !loss && !vent && !overload && !remnant && !digammaSpin)
+        int arcs = state == StfrReactor.RunState.TURBINE_OVERHEAT
+                && (tick >= ARC && tick < ARC + ARC_DURATION || tick >= RELAPSE && tick < RELAPSE + ARC_DURATION)
+                        ? arcMask(arcSeed, tick)
+                        : 0;
+        if (arcs == 0 && count == 0 && !loss && !vent && !overload && !remnant && !digammaSpin)
             return;
         boolean oldDepthWrite = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
         GlStateManager.pushMatrix();
@@ -41,6 +49,8 @@ public final class RenderStfrEmergencyEffects {
         Vec3d start = new Vec3d(center).add(.5, .5, .5), camera = new Vec3d(cx, cy, cz);
         BufferBuilder b = Tessellator.getInstance().getBuffer();
         b.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR);
+        if (arcs != 0)
+            renderArcs(world, b, start, camera, arcs, tick);
         for (int i = 0; i < count; i++) {
             Vec3d direction = StfrEmergencyEffects.rayDirection(center.toLong(), world.getTotalWorldTime(), i);
             Vec3d end = StfrEmergencyLight.trace(world, start, direction, 20);
@@ -120,7 +130,45 @@ public final class RenderStfrEmergencyEffects {
         GlStateManager.popMatrix();
     }
 
+    private static void renderArcs(World world, BufferBuilder b, Vec3d start, Vec3d camera, int arcs, int tick) {
+        for (EnumFacing side : EnumFacing.VALUES) {
+            if ((arcs & 1 << side.ordinal()) == 0)
+                continue;
+            Vec3d rotor = start.add(new Vec3d(side.getDirectionVec()).scale(9));
+            Vec3d end = StfrRotorArc.end(world, rotor, side);
+            long seed = side.ordinal() * 37L;
+            lightning(b, start, rotor, camera, seed, tick, 2.1, true);
+            lightning(b, rotor, end, camera, seed + 1, tick, 2.1, false);
+            casingArc(b, rotor, new Vec3d(side.getDirectionVec()), camera, seed, tick);
+            Random random = new Random(seed + tick / 2);
+            for (int i = 0; i < 3; i++) {
+                Vec3d branch = rotor.add(end.subtract(rotor).scale(random.nextDouble()));
+                lightning(b, branch, branch.add(random.nextDouble() * 4 - 2, random.nextDouble() * 4 - 2,
+                        random.nextDouble() * 4 - 2), camera, seed + i + 2, tick);
+            }
+        }
+    }
+
     private static void lightning(BufferBuilder b, Vec3d start, Vec3d end, Vec3d camera, long seed, long tick) {
+        lightning(b, start, end, camera, seed, tick, 1, false);
+    }
+
+    private static void casingArc(BufferBuilder b, Vec3d rotor, Vec3d axis, Vec3d camera, long seed, int tick) {
+        Vec3d u = axis.crossProduct(Math.abs(axis.y) > .5 ? new Vec3d(1, 0, 0) : new Vec3d(0, 1, 0));
+        Vec3d v = axis.crossProduct(u);
+        Vec3d previous = rotor.subtract(axis.scale(2));
+        for (int i = 0; i <= 8; i++) {
+            double phase = tick * .23 + i * Math.PI / 4;
+            Vec3d point = rotor.add(axis.scale(i * .5 - 2)).add(u.scale(2.35 * Math.cos(phase)))
+                    .add(v.scale(2.35 * Math.sin(phase)));
+            lightning(b, previous, point, camera, seed + 10 + i, tick);
+            previous = point;
+        }
+        lightning(b, previous, rotor.add(axis.scale(2)), camera, seed + 19, tick);
+    }
+
+    private static void lightning(BufferBuilder b, Vec3d start, Vec3d end, Vec3d camera, long seed, long tick,
+            double scale, boolean coreArc) {
         Random random = new Random(seed ^ (tick / 2) * 0x9E3779B97F4A7C15L);
         Vec3d delta = end.subtract(start), previous = start;
         for (int i = 1; i <= 12; i++) {
@@ -128,8 +176,18 @@ public final class RenderStfrEmergencyEffects {
                     ? end
                     : start.add(delta.scale(i / 12D)).add((random.nextDouble() - .5) * .7,
                             (random.nextDouble() - .5) * .7, (random.nextDouble() - .5) * .7);
-            beam(b, previous, next, camera, .28, .4F, .65F, 1, .4F);
-            beam(b, previous, next, camera, .075, 1, 1, 1, .95F);
+            if (coreArc) {
+                // Keep the white channel continuous across all twelve segments.
+                solidBeam(b, previous, next, camera, 1.45, .18F, .46F, 1, .16F);
+                solidBeam(b, previous, next, camera, .88, .25F, .62F, 1, .32F);
+                solidBeam(b, previous, next, camera, .49, .52F, .82F, 1, .78F);
+                solidBeam(b, previous, next, camera, .24, 1, 1, 1, 1);
+            } else {
+                if (scale > 1)
+                    beam(b, previous, next, camera, 1.1, .18F, .48F, 1, .23F);
+                beam(b, previous, next, camera, .28 * scale, .4F, .65F, 1, .4F);
+                beam(b, previous, next, camera, .075 * scale, 1, 1, 1, .95F);
+            }
             previous = next;
         }
     }

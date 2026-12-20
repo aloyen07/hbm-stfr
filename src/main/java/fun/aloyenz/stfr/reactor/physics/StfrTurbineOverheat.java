@@ -8,15 +8,33 @@ import fun.aloyenz.stfr.structure.StfrStructureTemplate;
 public final class StfrTurbineOverheat {
 
     public static final double CASE_THRESHOLD = 5000;
-    public static final int ROTORS_STOP = 125, RESERVE = 396, SHIELD_LOST = 657;
-    public static final int RECOVERY = 780, LIGHTNING = 2600, LOCKOUT = 2861;
-    public static final int RED_LIGHT = 2994, GROWTH = 3161, FOUR_BLOCKS = 3270;
-    public static final int DEBRIS = 3400, TEN_BLOCKS = 3664, FULL_SIZE = 3900, DETONATION = 4040;
+    public static final int ROTORS_STOP = 120, BACKUP = 380, RESERVE = 572, SHIELD_LOST = 657;
+    public static final int RECOVERY = 764, ARC = 1340, VENT = 1724, NOMINAL = 2108, RELAPSE = 2300;
+    public static final int ARC_DURATION = 50, LIGHTNING = 3068, LOCKOUT = 3260;
+    public static final int RED_LIGHT = 3360, GROWTH = 3452, FOUR_BLOCKS = 3540;
+    public static final int DEBRIS = 3644, TEN_BLOCKS = 3836, FULL_SIZE = 4028, DETONATION = 4220;
 
-    public static final int SIREN = GROWTH + 120;
+    public static final int SIREN = GROWTH;
     public static final int MAX_SPEED = 600;
 
     private StfrTurbineOverheat() {
+    }
+
+    public static boolean nominal(double tick) {
+        return tick >= NOMINAL && tick < RELAPSE;
+    }
+
+    public static int arcMask(int seed, int tick) {
+        boolean multiple = tick >= RELAPSE - 30;
+        int start = multiple ? RELAPSE : ARC;
+        if (tick < start - 30 || tick >= start + ARC_DURATION)
+            return 0;
+        Random random = new Random(seed ^ start);
+        int count = multiple ? 2 + random.nextInt(4) : 1;
+        int mask = 0;
+        while (Integer.bitCount(mask) < count)
+            mask |= 1 << random.nextInt(6);
+        return mask;
     }
 
     public static boolean sirenDue(int tick) {
@@ -63,11 +81,11 @@ public final class StfrTurbineOverheat {
     }
 
     public static double backgroundVibration(double tick) {
-        return tick < SHIELD_LOST ? 0 : .065 + .58 * progress(tick, DEBRIS, DEBRIS + 60);
+        return tick < SHIELD_LOST || nominal(tick) ? 0 : .065 + .58 * progress(tick, DEBRIS, DEBRIS + 60);
     }
 
     public static int restartTick(long center, int side) {
-        return RESERVE + new Random(center ^ (side + 1L) * 0x9E3779B97F4A7C15L).nextInt(105);
+        return RESERVE + new Random(center ^ (side + 1L) * 0x9E3779B97F4A7C15L).nextInt(45);
     }
 
     public static int restartMode(long center, int side) {

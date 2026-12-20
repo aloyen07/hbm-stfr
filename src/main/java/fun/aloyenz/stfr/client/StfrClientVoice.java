@@ -1,7 +1,9 @@
 package fun.aloyenz.stfr.client;
 
+import java.io.IOException;
+
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.audio.ISound;
+import net.minecraft.client.resources.IResource;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
@@ -12,23 +14,36 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 
+import fun.aloyenz.stfr.StfrClientEffectsConfig;
 import fun.aloyenz.stfr.Tags;
 import fun.aloyenz.stfr.sound.StfrVoiceCatalog;
+import fun.aloyenz.stfr.sound.StfrVoiceDuration;
 import fun.aloyenz.stfr.sound.StfrVoiceRange;
 
 /** The newest reactor announcement cuts off the previous spoken announcement. */
 @Mod.EventBusSubscriber(modid = Tags.MODID, value = Side.CLIENT)
 public final class StfrClientVoice {
 
-    private static ISound current;
+    private static StfrVoiceSound current;
     private static BlockPos currentCenter;
     private static World world;
 
     private StfrClientVoice() {
     }
 
-    public static boolean speaking() {
-        return current != null;
+    public static boolean shouldDuckMusic() {
+        return StfrClientEffectsConfig.duckMusic && current != null
+                && current.shouldDuckMusic(StfrClientEffectsConfig.musicReturnSeconds);
+    }
+
+    private static double duration(Minecraft mc, String language, String name) {
+        ResourceLocation path = new ResourceLocation(Tags.MODID, "sounds/voice/" + language + "/" + name + ".ogg");
+        try (IResource resource = mc.getResourceManager().getResource(path)) {
+            return StfrVoiceDuration.seconds(resource.getInputStream());
+        } catch (IOException ignored) {
+            // Unknown duration: let the sound handler signal the end as usual.
+            return 0;
+        }
     }
 
     public static void play(BlockPos center, BlockPos source, String key) {
@@ -50,7 +65,7 @@ public final class StfrClientVoice {
                 mc.getLanguageManager().getCurrentLanguage().getLanguageCode());
         String name = key.substring("message.hbmstfr.".length());
         current = new StfrVoiceSound(new ResourceLocation(Tags.MODID, "voice." + language + "." + name), source, gain,
-                StfrVoiceRange.centered(distance));
+                StfrVoiceRange.centered(distance), duration(mc, language, name));
         mc.getSoundHandler().playSound(current);
     }
 
