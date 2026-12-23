@@ -19,8 +19,7 @@ final class StfrShutdownFailureState {
     static void enter(StfrEmergencyController c, World w) {
         c.r.core().ignite();
         c.music(w, "music.carpenter_brut_run_sally_run", 10, 1);
-        c.broadcast(w, "stfr.shut_fail.start",
-                "Cannot Continue Fusion Reactor Shutdown Sequence: Stabilizer Shutdown Failure!", 1);
+        c.broadcast(w, "message.hbmstfr.scene.stfr.shut_fail.start", 1);
         StfrAdvancements.grant(w, c.r.center, "shutdown_failure");
     }
 

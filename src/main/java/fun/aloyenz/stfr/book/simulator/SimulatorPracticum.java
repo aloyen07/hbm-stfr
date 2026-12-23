@@ -51,10 +51,7 @@ final class SimulatorPracticum {
             action.run();
             return;
         }
-        reason = screen.sim.cursor < screen.sim.end
-                ? screen.tr("Изменение прошлого. Вернитесь в конец истории (>|).",
-                        "Editing the past. Return to the latest tick (>|).")
-                : violation;
+        reason = screen.sim.cursor < screen.sim.end ? screen.tr("editing_the_past_return_to_the_latest") : violation;
         pending = action;
         show(Dialog.WARNING);
     }
@@ -78,9 +75,9 @@ final class SimulatorPracticum {
                 }
         }
         reason = switch (a.result()) {
-            case PASS -> a.task.title(screen.ru);
-            case ACCIDENT -> screen.tr("Авария реактора", "Reactor accident");
-            default -> screen.tr("Реактор остановлен до выполнения задания", "Reactor stopped before the goal was met");
+            case PASS -> screen.tr(a.task.titleKey());
+            case ACCIDENT -> screen.tr("reactor_accident");
+            default -> screen.tr("reactor_stopped_before_the_goal_was_met");
         };
         screen.sim.attempt = null;
         show(Dialog.RESULT);
@@ -96,7 +93,7 @@ final class SimulatorPracticum {
             dismiss();
             screen.go(0);
         } catch (IllegalStateException e) {
-            screen.message(screen.tr("Не удалось подготовить реактор", "Could not prepare reactor"));
+            screen.message(screen.tr("could_not_prepare_reactor"));
         }
     }
 
@@ -106,26 +103,22 @@ final class SimulatorPracticum {
         screen.box(90, 85, 284, 92, LINE);
         screen.box(91, 86, 282, 90, PAPER);
         if (dialog == Dialog.START) {
-            screen.mid(selectedTask.title(screen.ru), 98, 94, 268, CYAN);
-            screen.mid(
-                    screen.tr("Что сделать с текущим экспериментом?", "What should happen to the current experiment?"),
-                    98, 111, 268, INK);
+            screen.mid(screen.tr(selectedTask.titleKey()), 98, 94, 268, CYAN);
+            screen.mid(screen.tr("what_should_happen_to_the_current_experiment"), 98, 111, 268, INK);
             screen.mid(screen.sim.attempt == null
-                    ? screen.tr("Новое задание начнётся на паузе", "The new task starts paused")
-                    : screen.tr("Текущая попытка завершится без зачёта", "Current attempt will end without credit"), 98,
-                    126, 268, GOLD);
-            screen.button(screen.tr("Сбросить опыт", "Discard"), 98, 151, 80, false, () -> begin(selectedTask));
-            screen.button(screen.tr("Сохранить опыт", "Save experiment"), 181, 151, 110, true, () -> {
+                    ? screen.tr("the_new_task_starts_paused")
+                    : screen.tr("current_attempt_will_end_without_credit"), 98, 126, 268, GOLD);
+            screen.button(screen.tr("discard"), 98, 151, 80, false, () -> begin(selectedTask));
+            screen.button(screen.tr("save_experiment"), 181, 151, 110, true, () -> {
                 dismiss();
                 screen.filesPanel.saveExperiment(() -> begin(selectedTask));
             });
-            screen.button(screen.tr("Отмена", "Cancel"), 294, 151, 72, false, this::dismiss);
+            screen.button(screen.tr("cancel"), 294, 151, 72, false, this::dismiss);
         } else if (dialog == Dialog.WARNING) {
-            screen.mid(screen.tr("§lДействие приведёт к незачёту", "§lThis action will fail the task"), 98, 100, 268,
-                    RED);
+            screen.mid(screen.tr("lthis_action_will_fail_the_task"), 98, 100, 268, RED);
             screen.mid(reason, 98, 121, 268, INK);
-            screen.button(screen.tr("Отмена", "Cancel"), 98, 151, 82, true, this::dismiss);
-            screen.button(screen.tr("Продолжить и получить незачёт", "Continue and fail"), 184, 151, 182, false, () -> {
+            screen.button(screen.tr("cancel"), 98, 151, 82, true, this::dismiss);
+            screen.button(screen.tr("continue_and_fail"), 184, 151, 182, false, () -> {
                 Runnable action = pending;
                 dismiss();
                 failedTask = screen.sim.attempt.task;
@@ -135,13 +128,12 @@ final class SimulatorPracticum {
                 show(Dialog.RESULT);
             });
         } else {
-            screen.mid(success ? screen.tr("§lЗАЧЁТ", "§lPASS") : screen.tr("§lНЕЗАЧЁТ", "§lFAIL"), 98, 95, 268,
-                    success ? CYAN : RED);
+            screen.mid(success ? screen.tr("lpass") : screen.tr("lfail"), 98, 95, 268, success ? CYAN : RED);
             screen.mid(reason, 98, 112, 268, INK);
-            screen.mid(screen.tr("Свободный режим   /   Пауза", "Free experiment   /   Paused"), 98, 129, 268, DIM);
-            screen.button(screen.tr("Закрыть", "Close"), success ? 178 : 98, 151, 108, success, this::dismiss);
+            screen.mid(screen.tr("free_experiment_paused"), 98, 129, 268, DIM);
+            screen.button(screen.tr("close"), success ? 178 : 98, 151, 108, success, this::dismiss);
             if (!success)
-                screen.button(screen.tr("Повторить попытку", "Retry"), 210, 151, 156, true, () -> {
+                screen.button(screen.tr("retry"), 210, 151, 156, true, () -> {
                     selectedTask = failedTask;
                     show(Dialog.START);
                 });
@@ -149,48 +141,33 @@ final class SimulatorPracticum {
     }
 
     void draw() {
-        screen.mid(screen.tr("§l10   /   ПРАКТИКУМ", "§l10   /   PRACTICUM"), 23, 23, 192, GOLD);
+        screen.mid(screen.tr("l10_practicum"), 23, 23, 192, GOLD);
         for (var task : Task.values()) {
             int y = 42 + task.ordinal() * 20;
             boolean passed = screen.panel.passed.contains(task);
             screen.mid(passed ? "§l✓" : "" + (task.ordinal() + 1), 23, y + 2, 16, passed ? 0xff91d985 : DIM);
-            screen.button(task.title(screen.ru), 40, y, 175, task == selectedTask, () -> {
+            screen.button(screen.tr(task.titleKey()), 40, y, 175, task == selectedTask, () -> {
                 selectedTask = task;
                 viewConditions = true;
             });
         }
         boolean complete = screen.panel.passed.size() == Task.values().length;
-        screen.mid(screen.tr("Зачтено  ", "Passed  ") + screen.panel.passed.size() + " / " + Task.values().length, 23,
-                229, complete ? 90 : 192, CYAN);
+        screen.mid((screen.tr("passed") + "  ") + screen.panel.passed.size() + " / " + Task.values().length, 23, 229,
+                complete ? 90 : 192, CYAN);
         if (complete)
-            screen.button(viewConditions ? screen.tr("Печать", "Stamp") : screen.tr("Условия", "Criteria"), 115, 227,
-                    100, false, () -> viewConditions = !viewConditions);
-        screen.mid("§l" + selectedTask.title(screen.ru), 248, 23, 192, INK);
+            screen.button(viewConditions ? screen.tr("stamp") : screen.tr("criteria"), 115, 227, 100, false,
+                    () -> viewConditions = !viewConditions);
+        screen.mid("§l" + screen.tr(selectedTask.titleKey()), 248, 23, 192, INK);
         screen.box(248, 37, 192, 1, LINE);
-        String[] briefs = screen.words(
-                "Верните давление ядра в рабочий диапазон.|Снимите перегрузку и восстановите щит.|Уравняйте приток и "
-                        + "отвод тепла корпуса.|Вручную запустите реактор и "
-                        + "наберите мощность.|Замените часть дейтерия тритием через "
-                        + "лист F.|Держите мощность реакции в заданном диапазоне."
-                        + "|Компенсируйте отказ северной секции без ремонта."
-                        + "|Сократите подачу, сохранив мощность реакции.|"
-                        + "Добейтесь разрешения на остановку и заглушите реактор.",
-                "Restore normal core pressure.|Relieve stress and recover shield integrity.|Balance heat entering and "
-                        + "leaving the casing.|Start manually and reach operating "
-                        + "power.|Replace some deuterium with tritium via "
-                        + "F.|Keep reaction power inside the target band.|"
-                        + "Compensate for the north section without repairing it."
-                        + "|Reduce injection while maintaining reaction power."
-                        + "|Meet shutdown requirements and stop the reactor.");
+        String[] briefs = screen
+                .words("list.restore_normal_core_pressure_meet_shutdown_requirements_and_stop_the_reactor", 9);
         screen.lines(briefs[selectedTask.ordinal()], 250, 44, 188, 3, INK);
         if (complete && !viewConditions)
             practiceStamp();
         else {
             screen.mid(selectedTask.seconds == 0
-                    ? screen.tr("До полной остановки", "Until fully offline")
-                    : screen.tr("Удерживать непрерывно ", "Hold continuously for ") + selectedTask.seconds
-                            + screen.tr(" с", " s"),
-                    248, 78, 192, CYAN);
+                    ? screen.tr("until_fully_offline")
+                    : screen.tr("hold_continuously_for", selectedTask.seconds), 248, 78, 192, CYAN);
             int y = 92;
             for (var criterion : selectedTask.criteria()) {
                 boolean hot = screen.over(248, y, 192, 13);
@@ -201,17 +178,14 @@ final class SimulatorPracticum {
                     hoveredCriterion = criterion;
                 y += 14;
             }
-            screen.lines(selectedTask.rules(screen.ru), 250, 140, 188, 3, GOLD);
-            screen.lines(screen.tr("Изменение прошлого и загрузка опыта прерывают попытку.",
-                    "Editing history or loading a save ends the attempt."), 250, 172, 188, 3, DIM);
+            screen.lines(screen.tr(selectedTask.rulesKey()), 250, 140, 188, 3, GOLD);
+            screen.lines(screen.tr("editing_history_or_loading_a_save_ends"), 250, 172, 188, 3, DIM);
             if (selectedTask.seconds > 0)
-                screen.mid(
-                        screen.tr("Выход за пределы сбрасывает таймер.", "Leaving the target range resets the timer."),
-                        248, 208, 192, DIM);
+                screen.mid(screen.tr("leaving_the_target_range_resets_the_timer"), 248, 208, 192, DIM);
         }
-        screen.button(screen.tr("Приступить", "Start task"), 248, 227, 55, true, () -> show(Dialog.START));
-        screen.button(screen.tr("К реактору", "Reactor"), 306, 227, 56, false, () -> screen.go(screen.panel.page));
-        screen.button(screen.tr("Задняя обложка", "Back cover"), 365, 227, 75, false, () -> screen.panel.screen = 12);
+        screen.button(screen.tr("start_task"), 248, 227, 55, true, () -> show(Dialog.START));
+        screen.button(screen.tr("practicum.reactor"), 306, 227, 56, false, () -> screen.go(screen.panel.page));
+        screen.button(screen.tr("back_cover"), 365, 227, 75, false, () -> screen.panel.screen = 12);
     }
 
     private void practiceStamp() {
@@ -221,47 +195,28 @@ final class SimulatorPracticum {
         int ink = 0xff923d2a;
         screen.box(-88, -36, 176, 72, 0xffeadfbe);
         Conclusion.stampFrame(ink);
-        screen.mid(screen.tr("§lОФИГЕТЬ ВЫ ЗАДРОТ", "§lHOLY COW, WHAT A NERD"), -74, -19, 148, ink);
-        screen.mid(screen.tr("Это напоминание, что нужно", "A reminder to go outside"), -74, -7, 148, ink);
-        screen.mid(screen.tr("выйти и потрогать траву", "and touch grass"), -74, 2, 148, ink);
+        screen.mid(screen.tr("lholy_cow_what_a_nerd"), -74, -19, 148, ink);
+        screen.mid(screen.tr("a_reminder_to_go_outside"), -74, -7, 148, ink);
+        screen.mid(screen.tr("and_touch_grass"), -74, 2, 148, ink);
         GlStateManager.scale(.75f, .75f, 1);
-        screen.mid(screen.tr("Но зачёт сдан", "But you passed"), -88, 17, 176, ink);
+        screen.mid(screen.tr("but_you_passed"), -88, 17, 176, ink);
         GlStateManager.popMatrix();
     }
 
     void criterionTip(Criterion criterion) {
         String explanation = switch (criterion) {
-            case ONLINE -> screen.tr("1 — реактор в работе. Во время пуска таймер ещё не идёт.",
-                    "1 means the reactor is running. Startup time does not count.");
-            case PRESSURE_BAND, PRESSURE_MIN ->
-                screen.tr("Давление в ядре в миллионах единиц. Показание 1,6 соответствует 1 600 000.",
-                        "Core pressure in millions. A reading of 1.6 means 1,600,000.");
-            case INTEGRITY -> screen.tr("Прочность щита в процентах. Для восстановления снизьте нагрузку на щит.",
-                    "Shield integrity in percent. Reduce stress to let the shield recover.");
-            case STRESS -> screen.tr("Суммарная нагрузка на щит. При 100 и выше щит теряет прочность.",
-                    "Total shield stress. At 100 or above the shield loses integrity.");
-            case PUMP -> screen.tr("Заданная мощность насоса в процентах. Регулятор находится на панели 02.",
-                    "Pump setting in percent. Adjust it on panel 02.");
-            case NET -> screen.tr(
-                    "Приток тепла в корпус минус отвод за тик. Плюс означает "
-                            + "нагрев, минус — охлаждение. У нуля температура стабильна.",
-                    "Heat entering the casing minus heat removed per tick. Positive means "
-                            + "heating, negative means cooling. Near zero the temperature is stable.");
+            case ONLINE -> screen.tr("1_means_the_reactor_is_running_startup");
+            case PRESSURE_BAND, PRESSURE_MIN -> screen.tr("core_pressure_in_millions_a_reading_of");
+            case INTEGRITY -> screen.tr("shield_integrity_in_percent_reduce_stress_to");
+            case STRESS -> screen.tr("total_shield_stress_at_100_or_above");
+            case PUMP -> screen.tr("pump_setting_in_percent_adjust_it_on");
+            case NET -> screen.tr("heat_entering_the_casing_minus_heat_removed");
             case OUTPUT550, OUTPUT600, OUTPUT650, OUTPUT700, OUTPUT_BAND ->
-                screen.tr("Мощность термоядерной реакции. Генерация электричества учитывается отдельно в GEN.",
-                        "Fusion reaction power. GEN measures electrical output separately.");
-            case TRITIUM -> screen.tr(
-                    "Доля трития в смеси дейтерия и трития внутри ядра."
-                            + " После замены капсул состав меняется постепенно.",
-                    "Tritium fraction of the deuterium and tritium in the "
-                            + "core. The mixture changes gradually after a capsule swap.");
-            case FEED -> screen.tr(
-                    "Суммарная заданная подача топлива четырёх боковых секций в миллибакетах за секунду симуляции.",
-                    "Combined fuel feed setting of the four side sections in millibuckets per simulation second.");
-            case KEY_OFF -> screen.tr("0 — ключ выключен. Для штатной остановки выключите KEY и нажмите SSTB.",
-                    "0 means the key is off. Turn KEY off and press SSTB for a normal shutdown.");
-            case DOWN -> screen.tr("1 — реактор полностью остановлен. Дождитесь завершения процедуры остановки.",
-                    "1 means the reactor is offline. Wait for the shutdown sequence to finish.");
+                screen.tr("fusion_reaction_power_gen_measures_electrical_output");
+            case TRITIUM -> screen.tr("tritium_fraction_of_the_deuterium_and_tritium");
+            case FEED -> screen.tr("combined_fuel_feed_setting_of_the_four");
+            case KEY_OFF -> screen.tr("0_means_the_key_is_off_turn");
+            case DOWN -> screen.tr("1_means_the_reactor_is_offline_wait");
         };
         int w = 206;
         var rows = screen.font().listFormattedStringToWidth(explanation, (int) ((w - 12) / 1.2f));
@@ -284,7 +239,7 @@ final class SimulatorPracticum {
         screen.box(x, y, w, h, 0xfff3e7c7);
         screen.box(x, y, w, 15, 0xffd8c498);
         int pen = 0xff234354;
-        screen.label(a.task.title(screen.ru), x + 5, y + 3, w - 24, pen);
+        screen.label(screen.tr(a.task.titleKey()), x + 5, y + 3, w - 24, pen);
         screen.hit(x, y, w, h, () -> {
         });
         screen.hit(x, y, w - 16, 15, () -> {
@@ -311,13 +266,14 @@ final class SimulatorPracticum {
             row += 12;
         }
         if (screen.sim.cursor < screen.sim.end)
-            screen.mid(screen.tr("История • таймер на паузе", "History • timer paused"), x + 3, y + 58, w - 6, pen);
+            screen.mid(screen.tr("history_timer_paused"), x + 3, y + 58, w - 6, pen);
         else if (a.task.seconds > 0) {
-            screen.label(screen.tr("Удержание", "Hold") + "   " + num(a.held() / 20D) + " / " + a.task.seconds + " s",
+            screen.label(
+                    screen.tr("hold") + "   " + num(a.held() / 20D) + " / " + a.task.seconds + " " + screen.tr("s"),
                     x + 5, y + 58, w - 10, pen);
             screen.box(x + 5, y + 69, w - 10, 2, 0xffcbbd9e);
             screen.box(x + 5, y + 69, (w - 10) * a.held() / (20 * a.task.seconds), 2, 0xff286646);
         }
-        screen.lines(a.task.rules(screen.ru), x + 5, y + 75, w - 10, 2, 0xff923d2a);
+        screen.lines(screen.tr(a.task.rulesKey()), x + 5, y + 75, w - 10, 2, 0xff923d2a);
     }
 }

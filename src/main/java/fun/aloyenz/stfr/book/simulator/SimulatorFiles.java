@@ -22,18 +22,18 @@ final class SimulatorFiles {
     }
 
     void saveExperiment(Runnable done) {
-        screen.input(screen.tr("Имя опыта", "Experiment name"), "", name -> {
+        screen.input(screen.tr("experiment_name"), "", name -> {
             if (!name.matches("[\\p{L}0-9 _-]{1,36}"))
                 throw new IllegalArgumentException();
             Path file = screen.root.resolve(name + ".sim");
             if (Files.exists(file)) {
-                screen.message(screen.tr("Имя занято", "Already exists"));
+                screen.message(screen.tr("already_exists"));
                 return;
             }
             try {
                 BookTimeline.write(file, screen.sim);
                 saves = null;
-                screen.message(screen.tr("Сохранено", "Saved"));
+                screen.message(screen.tr("saved"));
                 done.run();
             } catch (IOException e) {
                 screen.failure(e);
@@ -42,17 +42,15 @@ final class SimulatorFiles {
     }
 
     void draw() {
-        screen.button(screen.tr("Сохранить", "Save"), 250, 42, 82, false, () -> saveExperiment(() -> {
+        screen.button(screen.tr("save"), 250, 42, 82, false, () -> saveExperiment(() -> {
         }));
-        screen.button(screen.tr("Новый", "New"), 335, 42, 81, false,
-                () -> screen.input(screen.tr("Сброс опыта. Введите OK", "Reset. Type OK"), "", t -> {
-                    if (t.equalsIgnoreCase("OK"))
-                        screen.practice.guarded(screen.tr("Сброс опыта прервёт попытку.",
-                                "Resetting the experiment ends this attempt."), () -> {
-                                    screen.sim = BookTimeline.fresh();
-                                    screen.go(0);
-                                });
-                }));
+        screen.button(screen.tr("new"), 335, 42, 81, false, () -> screen.input(screen.tr("reset_type_ok"), "", t -> {
+            if (t.equalsIgnoreCase("OK"))
+                screen.practice.guarded(screen.tr("resetting_the_experiment_ends_this_attempt"), () -> {
+                    screen.sim = BookTimeline.fresh();
+                    screen.go(0);
+                });
+        }));
         if (saves == null) {
             saves = screen.root.toFile().listFiles(f -> f.getName().endsWith(".sim"));
             if (saves == null)
@@ -65,11 +63,10 @@ final class SimulatorFiles {
                     186, false, () -> {
                         try {
                             var loaded = BookTimeline.loadExperiment(file.toPath());
-                            screen.practice.guarded(screen.tr("Загрузка сохранения прервёт попытку.",
-                                    "Loading a save ends this attempt."), () -> {
-                                        screen.sim = loaded;
-                                        screen.openDrawer(0);
-                                    });
+                            screen.practice.guarded(screen.tr("loading_a_save_ends_this_attempt"), () -> {
+                                screen.sim = loaded;
+                                screen.openDrawer(0);
+                            });
                         } catch (Exception e) {
                             screen.failure(e);
                         }

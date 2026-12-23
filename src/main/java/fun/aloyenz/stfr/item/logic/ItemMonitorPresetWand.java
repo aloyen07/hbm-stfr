@@ -21,40 +21,14 @@ import fun.aloyenz.stfr.Tags;
 import fun.aloyenz.stfr.block.STFRBlocks;
 import fun.aloyenz.stfr.block.logic.BlockLogicDevice;
 import fun.aloyenz.stfr.logic.monitor.StfrMonitorDisplay;
+import fun.aloyenz.stfr.logic.monitor.StfrMonitorLayouts;
 import fun.aloyenz.stfr.tile.logic.TileEntityLogicDevice;
 
 /** Applies useful four-line layouts without requiring the monitor text editor. */
 public final class ItemMonitorPresetWand extends Item {
 
-    private static final String[][] PRESETS = {{"&bFuel Injection", "$FUEL", "Fuel $FTYPE", "Left $FLEFT"},
-            {"&bStab. Offset", "$OFFSET", "Spin $RPM RPM", "Turb $TURB"},
-            {"&bRF Suppress", "$RF", "Rate $RR", "Gain $RXHE"},
-            {"&bPower Lasers", "$LASER", "CoreT $CTEMP", "Cap $CAP"},
-            {"&bPressure Vent", "$VENT", "CaseP $PRESS", "Out $PROD"},
-            {"&bShield Perm", "$PERM", "CoreHe4 $CHE4", "CaseHe4 $CASEHE4"},
-            {"&bReactor Status", "$STATE", "Core $CORE", "Case $SEAL"},
-            {"&bShield Status", "$SSTATUS", "Intens $SHIELD", "MSSR $MSSR"},
-            {"&bShield Stress", "Total $SSTRESS", "P $PSTRESS S $SPSTRESS", "RGDT $RSTRESS"},
-            {"&bCore Thermals", "RR $RR", "HTR $HTR MW", "GAIN $RXHE MW"},
-            {"&bGenerating", "Rad $RAD MCi", "Cool $COOL MW", "Out $GEN MWe"},
-            {"&bCapacitor", "Charge $CAP", "Energy $POWER", "Time $UPTIME"},
-            {"&bCore", "Spin $RPM RPM", "T $CTEMP kC", "P $CPRESS kPa"},
-            {"&bCase", "Pres $PRESS kPa", "Temp $TEMP C", "Stress $SSTRESS"},
-            {"D $DEUT mB", "He $HE4MB mB", "Po $PO210 mB", "Ya $YARONITE mB"},
-            {"&bReactivity", "$REACT", "Temp $CTEMP", "RR $RR"}, {"&bLubricant", "$LUBE/6000", "Coolant", "$WATER mB"},
-            {"&bCooling", "Case $TEMP C", "Water $WATER", "Steam $STEAM"},
-            {"&bStructure", "Turbines $TURB", "Seal err $SEAL", "Block err $ERR"},
-            {"&bStartup", "Key $KEY", "SSTB $SSTB", "Breaker $BRK"},
-            {"&bSecondary", "$SFLUID", "Cold $SCOLD mB", "Hot $SHOT mB"},
-            {"&bCooling System", "Flow $SFLOW/$SSET", "Open $SOPEN", "Heat $SHEAT Dr $SDRAIN"},
-            {"$TBSTATUS", "In $TIN MW", "Out $TOUT MW", "Net $TNET MW"}};
-
-    public static String[] presetLines(int index) {
-        return PRESETS[index].clone();
-    }
-
     public static int presetCount() {
-        return PRESETS.length;
+        return StfrMonitorLayouts.count();
     }
 
     public ItemMonitorPresetWand() {
@@ -69,16 +43,16 @@ public final class ItemMonitorPresetWand extends Item {
     }
 
     private static int selected(ItemStack stack) {
-        return stack.hasTagCompound() ? Math.floorMod(stack.getTagCompound().getInteger("preset"), PRESETS.length) : 0;
+        return stack.hasTagCompound() ? Math.floorMod(stack.getTagCompound().getInteger("preset"), presetCount()) : 0;
     }
 
     private static void cycle(ItemStack stack, EntityPlayer player) {
         NBTTagCompound tag = stack.hasTagCompound() ? stack.getTagCompound() : new NBTTagCompound();
-        int next = (selected(stack) + 1) % PRESETS.length;
+        int next = (selected(stack) + 1) % presetCount();
         tag.setInteger("preset", next);
         stack.setTagCompound(tag);
         player.sendStatusMessage(new TextComponentTranslation("message.hbmstfr.preset.selected", next + 1,
-                PRESETS.length, presetName(next)), true);
+                presetCount(), presetName(next)), true);
     }
 
     @Override
@@ -105,7 +79,7 @@ public final class ItemMonitorPresetWand extends Item {
             return EnumActionResult.PASS;
         if (!world.isRemote) {
             int preset = selected(stack);
-            if (!monitor.setMonitorText(PRESETS[preset]))
+            if (!monitor.setMonitorText(StfrMonitorLayouts.lines(preset + 1)))
                 return EnumActionResult.FAIL;
             monitor.setMonitorDisplay(StfrMonitorDisplay.TEXT);
             player.sendStatusMessage(
@@ -119,7 +93,7 @@ public final class ItemMonitorPresetWand extends Item {
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, World world, List<String> tooltip, ITooltipFlag flag) {
         int preset = selected(stack);
-        tooltip.add((preset + 1) + "/" + PRESETS.length + " · " + presetName(preset).getFormattedText());
+        tooltip.add((preset + 1) + "/" + presetCount() + " · " + presetName(preset).getFormattedText());
         tooltip.add(new TextComponentTranslation("item.hbmstfr.monitor_preset_wand.help").getFormattedText());
     }
 }

@@ -60,6 +60,7 @@ public final class StfrSceneSounds {
         add("explosion.pressuregigaboom");
         add("explosion.rocketfly");
         add("explosion.shieldboom");
+        add("explosion.nominal_blast");
         add("explosion.vapor_impact");
         add("music.carpenter_brut_run_sally_run");
         add("music.alexandr_zhelanov_soul_ripper");

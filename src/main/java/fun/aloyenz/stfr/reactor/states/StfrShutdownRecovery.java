@@ -70,8 +70,7 @@ final class StfrShutdownRecovery {
             r.failure().crashMainframes(w, 1300);
             r.core().deactivate();
             controller.burst(w);
-            controller.broadcast(w, "stfr.shut_fail.restab_end",
-                    "Shutdown Failure Restabilization Sequence Successful. Reactor Core Is Now" + " Offline.", 1);
+            controller.broadcast(w, "message.hbmstfr.scene.stfr.shut_fail.restab_end", 1);
         }
         if (recovery >= 1500) {
             r.emergencyEnter(w, OFFLINE);

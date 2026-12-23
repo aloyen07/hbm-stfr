@@ -10,6 +10,7 @@ import net.minecraft.nbt.NBTTagCompound;
 
 import fun.aloyenz.stfr.client.render.monitor.StfrMonitorGraphics;
 import fun.aloyenz.stfr.item.logic.ItemMonitorPresetWand;
+import fun.aloyenz.stfr.logic.monitor.StfrMonitorLayouts;
 import fun.aloyenz.stfr.logic.monitor.StfrMonitorText;
 
 final class DisplayLesson extends PanelLesson {
@@ -35,14 +36,14 @@ final class DisplayLesson extends PanelLesson {
         stage(7, rx, monitor, presets);
         int next = 0;
         for (int index : FIRST)
-            layouts[next++] = ItemMonitorPresetWand.presetLines(index);
+            layouts[next++] = StfrMonitorLayouts.lines(index + 1);
         for (int i = 0; i < layouts.length; i++) {
             boolean shown = false;
             for (int index : FIRST)
                 if (index == i)
                     shown = true;
             if (!shown)
-                layouts[next++] = ItemMonitorPresetWand.presetLines(i);
+                layouts[next++] = StfrMonitorLayouts.lines(i + 1);
         }
     }
 
@@ -74,7 +75,8 @@ final class DisplayLesson extends PanelLesson {
         }
         int row = (height - 4) / 4;
         for (int i = 0; i < 4; i++) {
-            String value = StfrMonitorText.expandValues(lines[i], this::sample);
+            String value = StfrMonitorText.expandValues(StfrMonitorLayouts.localize(lines[i], I18n::format),
+                    this::sample);
             int pixels = Minecraft.getMinecraft().fontRenderer.getStringWidth(value);
             float scale = Math.min((row - 1) / 9f, (width - 5f) / Math.max(1, pixels));
             book.text(value, x + width / 2, y + 3 + i * row, i == 0 ? BLUE : WHITE, scale, true);

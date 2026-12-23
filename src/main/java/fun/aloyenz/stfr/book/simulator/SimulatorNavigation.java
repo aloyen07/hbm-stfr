@@ -25,16 +25,16 @@ final class SimulatorNavigation {
         binding(true);
         screen.client().getTextureManager().bindTexture(new ResourceLocation(Tags.MODID, "books/second/fox.png"));
         Gui.drawModalRectWithCustomSizedTexture(160, 23, 0, 0, 144, 120, 144, 120);
-        screen.mid(screen.tr("ИЗДАТЕЛЬСТВО", "PUBLISHED BY"), 140, 158, 184, CYAN);
+        screen.mid(screen.tr("published_by"), 140, 158, 184, CYAN);
         screen.text("HeyCraftGPTMakeSomeThingsWithoutMistakes", 138, 172, 188, INK, 1, true);
-        screen.mid(screen.tr("Лиса рисовали мышкой.", "Fox drawn with a mouse."), 140, 190, 184, CYAN);
-        screen.mid(screen.tr("Мышка не пострадала.", "The mouse survived."), 140, 201, 184, CYAN);
+        screen.mid(screen.tr("fox_drawn_with_a_mouse"), 140, 190, 184, CYAN);
+        screen.mid(screen.tr("the_mouse_survived"), 140, 201, 184, CYAN);
         screen.button("<", 144, 220, 22, false, () -> screen.panel.screen = 11);
-        screen.button(screen.tr("Оглавление", "Contents"), 171, 220, 100, false, () -> {
+        screen.button(screen.tr("contents"), 171, 220, 100, false, () -> {
             screen.panel.screen = 1;
             screen.offset = 0;
         });
-        screen.button(screen.tr("Обложка", "Cover"), 276, 220, 44, false, () -> screen.panel.screen = 0);
+        screen.button(screen.tr("cover"), 276, 220, 44, false, () -> screen.panel.screen = 0);
     }
 
     private void binding(boolean back) {
@@ -71,12 +71,12 @@ final class SimulatorNavigation {
     void secondCover() {
         binding(false);
         screen.text("§lSTFR", 150, 33, 164, INK, 2.6f, true);
-        screen.text(screen.tr("ФИЗИКА РЕАКТОРА", "REACTOR PHYSICS"), 149, 178, 166, INK, 1.25f, true);
-        screen.text(screen.tr("ИЗДАНИЕ II", "EDITION II") + "    /    0038", 146, 192, 172, CYAN, .85f, true);
+        screen.text(screen.tr("reactor_physics"), 149, 178, 166, INK, 1.25f, true);
+        screen.text(screen.tr("edition_ii") + "    /    0038", 146, 192, 172, CYAN, .85f, true);
         boolean hot = screen.over(189, 217, 86, 19);
         screen.box(189, 217, 86, 19, hot ? INK : CYAN);
         screen.box(190, 218, 84, 17, hot ? LINE : 0xff24525b);
-        screen.mid(screen.tr("Открыть", "Open") + "  >", 189, 222, 86, INK);
+        screen.mid(screen.tr("open") + "  >", 189, 222, 86, INK);
         screen.hit(189, 217, 86, 19, () -> screen.panel.screen = 1);
     }
 
@@ -95,7 +95,7 @@ final class SimulatorNavigation {
         int chapter = screen.panel.screen - 1;
         for (int i = 0; i <= 10; i++) {
             int id = i;
-            bookmark(true, id, chapter == id, id == 0 ? screen.tr("Оглавление", "Contents") : chapterName(id), () -> {
+            bookmark(true, id, chapter == id, id == 0 ? screen.tr("contents") : chapterName(id), () -> {
                 if (chapter == id)
                     return;
                 screen.openDrawer(0);
@@ -116,19 +116,20 @@ final class SimulatorNavigation {
                 pageTabs(names.length, screen.panel.mathPage, i -> names[i], i -> screen.panel.mathPage = i);
             }
             case 3, 4 -> pageTabs(4, screen.physicsChapter.lesson().page,
-                    i -> screen.physicsChapter.lesson().spread(screen.ru, i).title(),
+                    i -> screen.physicsChapter.lesson().spread(screen.lessons, i).title(),
                     i -> screen.physicsChapter.turnPhysics(i - screen.physicsChapter.lesson().page));
-            case 5 -> pageTabs(5, screen.panel.shieldPage, i -> screen.shield.containment.text(i, screen.ru).title(),
-                    i -> screen.shield.turnShield(i - screen.panel.shieldPage));
+            case 5 ->
+                pageTabs(5, screen.panel.shieldPage, i -> screen.shield.containment.text(i, screen.lessons).title(),
+                        i -> screen.shield.turnShield(i - screen.panel.shieldPage));
             case 6, 7 -> {
                 var lab = screen.balance.balanceLab();
-                pageTabs(lab.count(), lab.index(), i -> lab.text(screen.ru, i).name(),
+                pageTabs(lab.count(), lab.index(), i -> lab.text(screen.lessons, i).title(),
                         i -> screen.balance.turnBalance(i - lab.index()));
             }
             case 8, 9 -> {
                 int base = chapter == 8 ? 0 : 5;
                 pageTabs(chapter == 8 ? 5 : 4, screen.experiments.experiment().page - base,
-                        i -> (screen.ru ? ExperimentLesson.RU : ExperimentLesson.EN)[base + i].name(),
+                        i -> ExperimentLesson.text(screen.lessons, base + i).title(),
                         i -> screen.experiments.experiment().turn(base + i));
             }
         }
@@ -145,70 +146,52 @@ final class SimulatorNavigation {
     }
 
     String[] mathHeadings() {
-        return screen.words("От капсулы к ядру|Доля в смеси|Плотность и давление|Теплоёмкость и нагрев",
-                "Capsule to core|Mixture fractions|Density and pressure|Heat capacity");
+        return screen.words("list.capsule_to_core_heat_capacity", 4);
     }
 
     private String chapterName(int n) {
         return switch (n) {
-            case 1 -> screen.tr("Симулятор", "Simulator");
-            case 2 -> screen.tr("Математика ядра", "Core mathematics");
-            case 3 -> screen.tr("Термоядерная реакция", "Fusion reaction");
-            case 4 -> screen.tr("Вращение ядра", "Core rotation");
-            case 5 -> screen.tr("Удержание плазмы", "Plasma confinement");
-            case 6 -> screen.tr("Тепловой баланс", "Thermal balance");
-            case 7 -> screen.tr("Энергетический баланс", "Energy balance");
-            case 8 -> screen.tr("Физика топливных смесей", "Fuel mixture physics");
-            case 10 -> screen.tr("Практикум", "Practicum");
-            case 9 -> screen.tr("Динамическая устойчивость", "Dynamic stability");
+            case 1 -> screen.tr("simulator");
+            case 2 -> screen.tr("core_mathematics");
+            case 3 -> screen.tr("fusion_reaction");
+            case 4 -> screen.tr("core_rotation");
+            case 5 -> screen.tr("plasma_confinement");
+            case 6 -> screen.tr("thermal_balance");
+            case 7 -> screen.tr("energy_balance");
+            case 8 -> screen.tr("fuel_mixture_physics");
+            case 10 -> screen.tr("practicum");
+            case 9 -> screen.tr("dynamic_stability");
             default -> throw new IllegalArgumentException();
         };
     }
 
     void contents() {
-        screen.mid(screen.tr("STFR    /    ИЗДАНИЕ II", "STFR    /    EDITION II"), 23, 23, 192, CYAN);
+        screen.mid(screen.tr("stfr_edition_ii"), 23, 23, 192, CYAN);
         screen.box(23, 36, 192, 1, LINE);
-        screen.label(screen.tr("§lКак работать с книгой", "§lUsing this volume"), 27, 48, 184, INK);
-        screen.lines(
-                screen.tr("Запустите реактор в симуляторе. Кнопка «Панели» открывает приборы и ваши страницы.",
-                        "Start the reactor in the simulator. Panels lists the instruments and your custom pages."),
-                27, 65, 183, 5, DIM);
-        screen.lines(screen.tr(
-                "В главах 2–9 выберите «Снимок ядра», чтобы разобрать свой опыт. Без запуска доступен готовый пример.",
-                "Choose Take core snapshot in chapters 2–9 to study your "
-                        + "experiment. You can also start with the worked example."),
-                27, 121, 183, 6, INK);
+        screen.label(screen.tr("lusing_this_volume"), 27, 48, 184, INK);
+        screen.lines(screen.tr("start_the_reactor_in_the_simulator_panels"), 27, 65, 183, 5, DIM);
+        screen.lines(screen.tr("choose_take_core_snapshot_in_chapters_2"), 27, 121, 183, 6, INK);
         screen.box(23, 188, 192, 1, LINE);
-        screen.label(screen.tr("Реактор", "Reactor"), 27, 198, 66, DIM);
+        screen.label(screen.tr("reactor"), 27, 198, 66, DIM);
         screen.mid(screen.phase(), 94, 198, 116, screen.s.phase == ACCIDENT ? RED : CYAN);
-        screen.mid((screen.sim.paused ? screen.tr("Пауза", "Paused") : screen.tr("Расчёт идёт", "Running")) + "   /   "
-                + num(screen.sim.cursor / 20D) + " s", 23, 212, 192, DIM);
-        screen.button(screen.tr("Обложка", "Cover"), 23, 229, 70, false, () -> screen.panel.screen = 0);
-        screen.button(screen.sim.paused ? screen.tr("Продолжить", "Resume") : screen.tr("Пауза", "Pause"), 97, 229, 118,
-                !screen.sim.paused, screen::toggle);
+        screen.mid((screen.sim.paused ? screen.tr("paused") : screen.tr("running")) + "   /   "
+                + num(screen.sim.cursor / 20D) + " " + screen.tr("s"), 23, 212, 192, DIM);
+        screen.button(screen.tr("cover"), 23, 229, 70, false, () -> screen.panel.screen = 0);
+        screen.button(screen.sim.paused ? screen.tr("resume") : screen.tr("pause"), 97, 229, 118, !screen.sim.paused,
+                screen::toggle);
 
-        screen.mid(screen.tr("§lОГЛАВЛЕНИЕ", "§lCONTENTS"), 248, 23, 192, GOLD);
+        screen.mid(screen.tr("lcontents"), 248, 23, 192, GOLD);
         screen.box(248, 36, 192, 1, LINE);
-        chapter(1, chapterName(1), screen.tr("Пуск, управление и остановка", "Start, control and shutdown"),
-                () -> screen.go(screen.panel.page));
-        chapter(2, chapterName(2), screen.tr("Состав, давление и нагрев", "Composition, pressure and heat"),
-                screen::openMath);
-        chapter(3, chapterName(3), screen.tr("Скорость, расход и энергия", "Rate, consumption and energy"),
-                () -> screen.panel.screen = 4);
-        chapter(4, chapterName(4), screen.tr("Разгон и сопротивление", "Drive and drag"),
-                () -> screen.panel.screen = 5);
-        chapter(5, chapterName(5), screen.tr("Нагрузка и запас щита", "Shield stress and integrity"),
-                () -> screen.panel.screen = 6);
-        chapter(6, chapterName(6), screen.tr("Теплопередача и охлаждение", "Transfer and cooling"),
-                () -> screen.panel.screen = 7);
-        chapter(7, chapterName(7), screen.tr("Генерация, затраты и КПД", "Generation, costs and efficiency"),
-                () -> screen.panel.screen = 8);
-        chapter(8, chapterName(8), screen.tr("Пропорции и сравнение", "Ratios and comparison"),
-                () -> screen.panel.screen = 9);
-        chapter(9, chapterName(9), screen.tr("Обратная связь и колебания", "Feedback and oscillation"),
-                () -> screen.panel.screen = 10);
-        chapter(10, chapterName(10), screen.tr("Зачёт оператора", "Operator assessment"),
-                () -> screen.panel.screen = 11);
+        chapter(1, chapterName(1), screen.tr("start_control_and_shutdown"), () -> screen.go(screen.panel.page));
+        chapter(2, chapterName(2), screen.tr("composition_pressure_and_heat"), screen::openMath);
+        chapter(3, chapterName(3), screen.tr("rate_consumption_and_energy"), () -> screen.panel.screen = 4);
+        chapter(4, chapterName(4), screen.tr("drive_and_drag"), () -> screen.panel.screen = 5);
+        chapter(5, chapterName(5), screen.tr("shield_stress_and_integrity"), () -> screen.panel.screen = 6);
+        chapter(6, chapterName(6), screen.tr("transfer_and_cooling"), () -> screen.panel.screen = 7);
+        chapter(7, chapterName(7), screen.tr("generation_costs_and_efficiency"), () -> screen.panel.screen = 8);
+        chapter(8, chapterName(8), screen.tr("ratios_and_comparison"), () -> screen.panel.screen = 9);
+        chapter(9, chapterName(9), screen.tr("feedback_and_oscillation"), () -> screen.panel.screen = 10);
+        chapter(10, chapterName(10), screen.tr("operator_assessment"), () -> screen.panel.screen = 11);
     }
 
     private void chapter(int number, String name, String summary, Runnable open) {
@@ -224,7 +207,7 @@ final class SimulatorNavigation {
     }
 
     void panelIndex() {
-        screen.label(screen.tr("Панели симулятора", "Simulator panels"), 251, 44, 164, CYAN);
+        screen.label(screen.tr("simulator_panels"), 251, 44, 164, CYAN);
         for (int i = screen.offset; i < Math.min(screen.count(), screen.offset + 11); i++) {
             int n = i;
             screen.button((i + 1) + "    " + screen.title(i), 250, 59 + 15 * (i - screen.offset), 188,
@@ -232,23 +215,15 @@ final class SimulatorNavigation {
         }
         if (screen.count() > 11)
             pager(screen.count(), 11, 226);
-        screen.button(screen.tr("Помощь", "Help"), 292, 226, 104, false, () -> screen.openDrawer(7));
+        screen.button(screen.tr("help"), 292, 226, 104, false, () -> screen.openDrawer(7));
     }
 
     void simulatorHelp() {
-        String[] help = screen.words(
-                "Вращайте модель мышью. Колесо меняет масштаб. Срез открывает камеру.|Перетащите "
-                        + "топливо с листа F на секцию. ПКМ покажет свойства вещества.|Пуск: KEY,"
-                        + " SSTB, 15 рубильников, SSTB. Остановка: отключите KEY и нажмите SSTB.|Пробел "
-                        + "ставит опыт на паузу. После перемотки изменение или пуск удаляет будущее.",
-                "Drag to rotate. Scroll to zoom. Cut away the shell to see the chamber.|Drag fuel "
-                        + "from sheet F to a section. Right click for properties.|Enable KEY, press SSTB, close "
-                        + "all 15 breakers, then press SSTB again. To stop, disable KEY and press SSTB.|Space "
-                        + "pauses time. Pick a point on the timeline. Editing or resuming discards the future.");
-        screen.label(screen.tr("Управление", "Controls"), 251, 44, 164, CYAN);
+        String[] help = screen.words("list.drag_to_rotate_scroll_to_zoom_cut_space_pauses_time_pick_a_point_on", 4);
+        screen.label(screen.tr("controls"), 251, 44, 164, CYAN);
         for (int i = 0; i < 4; i++)
             screen.lines(help[i], 252, 59 + 41 * i, 184, 4, INK);
-        screen.button(screen.tr("К панелям", "Back to panels"), 250, 226, 188, false, () -> screen.openDrawer(6));
+        screen.button(screen.tr("back_to_panels"), 250, 226, 188, false, () -> screen.openDrawer(6));
     }
 
     void pager(int total, int size, int y) {

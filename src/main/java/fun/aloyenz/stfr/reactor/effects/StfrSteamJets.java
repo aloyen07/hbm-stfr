@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
 
 import com.hbm.blocks.generic.BlockNTMGlass;
@@ -47,6 +48,15 @@ public final class StfrSteamJets {
         double radial = Math.sqrt(1 - y * y);
         double angle = index * 2.39996323 + tick * .731;
         return new Vec3d(radial * Math.cos(angle), y, radial * Math.sin(angle));
+    }
+
+    /** Sample uniformly in solid angle within 15 degrees of the outlet normal. */
+    public static Vec3d ventDirection(Vec3d outward, Vec3d axial, Vec3d tangent, Random random) {
+        double cosine = 1 - random.nextDouble() * (1 - Math.cos(Math.toRadians(15)));
+        double radial = Math.sqrt(1 - cosine * cosine);
+        double angle = random.nextDouble() * 2 * Math.PI;
+        return outward.scale(cosine).add(axial.scale(radial * Math.cos(angle)))
+                .add(tangent.scale(radial * Math.sin(angle)));
     }
 
     public static double distance(int age) {

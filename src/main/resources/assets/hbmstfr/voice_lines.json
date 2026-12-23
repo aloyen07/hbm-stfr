@@ -919,6 +919,10 @@
     "ru": "Значительные повреждения систем! Не удаётся получить параметры ядра.",
     "en": "Major System Damage! Unable To Retrieve Reactor Core Vitals"
   },
+  "message.hbmstfr.scene.turbine_overheat.analysis": {
+    "ru": "Найден альтернативный вариант стабилизации. Анализ...",
+    "en": "Alternative stabilization method found. Analyzing..."
+  },
   "message.hbmstfr.scene.turbine_overheat.arc": {
     "ru": "Пробой магнитного поля. Покиньте роторы.",
     "en": "Magnetic field breakdown. Clear the rotors."
@@ -934,6 +938,10 @@
   "message.hbmstfr.scene.turbine_overheat.diameter": {
     "ru": "Диаметр ядра увеличивается. Расширение необратимо.",
     "en": "Core diameter is increasing. Expansion is irreversible."
+  },
+  "message.hbmstfr.scene.turbine_overheat.emp": {
+    "ru": "Запуск электромагнитного импульса для стабилизации ядра.",
+    "en": "Initiating an electromagnetic pulse to stabilize the core."
   },
   "message.hbmstfr.scene.turbine_overheat.evacuate": {
     "ru": "Полный отказ стабилизаторов. Всем немедленно эвакуироваться.",
@@ -956,8 +964,8 @@
     "en": "Ninety seconds."
   },
   "message.hbmstfr.scene.turbine_overheat.nominal": {
-    "ru": "Показатели возвращаются к исходным значениям. Ядро проявляет признаки стабилизации.",
-    "en": "Readings are returning to baseline. The core shows signs of stabilization."
+    "ru": "Ядро подаёт признаки стабилизации.",
+    "en": "The core shows signs of stabilization."
   },
   "message.hbmstfr.scene.turbine_overheat.pressure": {
     "ru": "Давление ядра быстро растёт из-за асимметрии стабилизации.",

@@ -1,5 +1,6 @@
 package fun.aloyenz.stfr.sound;
 
+import static fun.aloyenz.stfr.reactor.physics.StfrTurbineOverheat.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.ByteArrayInputStream;
@@ -11,13 +12,24 @@ import org.junit.jupiter.api.Test;
 class StfrVoiceDurationTest {
 
     @Test
-    void readsBothAnnouncementTracks() throws IOException {
+    void stabilizationSpeechFitsBeforeNextAnnouncement() throws IOException {
+        int minuteWarning = LOCKOUT - 60 * 20;
+        assertSpeechFits("analysis", EMP - ANALYSIS);
+        assertSpeechFits("emp", minuteWarning - EMP);
+        assertSpeechFits("lockout_60", NOMINAL - minuteWarning);
+        assertTrue(STABILIZATION_SIGNS > NOMINAL && STABILIZATION_SIGNS < (NOMINAL + RELAPSE) / 2);
+        assertSpeechFits("nominal", RELAPSE - STABILIZATION_SIGNS);
+    }
+
+    private void assertSpeechFits(String line, int ticks) throws IOException {
         for (String language : new String[]{"ru", "en"}) {
-            try (InputStream input = getClass().getResourceAsStream(
-                    "/assets/hbmstfr/sounds/voice/" + language + "/scene.turbine_overheat.nominal.ogg")) {
-                assertNotNull(input);
+            String path = "/assets/hbmstfr/sounds/voice/" + language + "/scene.turbine_overheat." + line + ".ogg";
+            try (InputStream input = getClass().getResourceAsStream(path)) {
+                assertNotNull(input, path);
                 double length = StfrVoiceDuration.seconds(input);
-                assertTrue(length > 9 && length < 13);
+                assertTrue(length > 4, path);
+                // Generated announcements include about four seconds of trailing silence.
+                assertFalse(StfrVoiceDuration.duck(length, ticks, 4), path);
             }
         }
     }

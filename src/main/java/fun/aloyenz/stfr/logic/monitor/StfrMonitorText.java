@@ -14,7 +14,7 @@ public final class StfrMonitorText {
     public static final int LINES = 4;
     public static final int VISIBLE_LIMIT = 15;
     public static final int RAW_LIMIT = 128;
-    public static final String[] DEFAULT = {"&aSTFR $STATE", "Ввод $FUEL", "Ядро $CTEMP C", "Пар $STEAM"};
+    public static final String[] DEFAULT = StfrMonitorLayouts.lines(0);
 
     private StfrMonitorText() {
     }

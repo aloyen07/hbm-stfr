@@ -50,7 +50,7 @@ final class StfrEmergencyPresentation {
         if (c.r.runState() == CORE_VAPORIZING)
             c.sound(w, "explosion.vapor_impact", SoundCategory.MASTER, 24, 1);
         else
-            c.repeated(w, "explosion.shieldboom", 3, 24, 1);
+            c.repeated(w, "explosion.shieldboom", c.r.runState() == TURBINE_OVERHEAT ? 1 : 3, 24, 1);
         c.r.failure().blindness(w, 35);
         if (shake)
             c.r.failure().shake(w, 80, 60, 100, 5);
@@ -157,27 +157,11 @@ final class StfrEmergencyPresentation {
         c.finishMusic();
     }
 
-    static void broadcast(StfrEmergencyController c, World w, String voice, String text, int level) {
-        c.broadcast(w, voice, text, level, StfrSceneText.key(voice, text));
-    }
-
-    static void broadcast(StfrEmergencyController c, World w, String voice, String text, int level, String key) {
-        if (text.isEmpty())
-            return;
-        String rendered = text
-                .replace(
-                        "Replace 4 Stabilizer Lenses (Redstone Lamps) With Amethyst Blocks,"
-                                + " Then Confirming Via. SSTB",
-                        "Install At Least 4 Auxiliary Quartz Lenses, Then Confirm" + " Via SSTB")
-                .replace("Amethyst", "Quartz").replace("amethyst", "quartz")
-                .replace("Stasis Laser Activation", "Unavailable: Stasis Laser");
+    static void broadcast(StfrEmergencyController c, World w, String key, int level, Object... args) {
         TextFormatting color = c.r.runState() == REACTION_LOSS || c.r.runState() == REIGNITION
                 ? TextFormatting.AQUA
                 : level >= 3 ? TextFormatting.RED : level >= 1 ? TextFormatting.GOLD : TextFormatting.AQUA;
-        ITextComponent content = key.isEmpty() ? new TextComponentString(rendered) : new TextComponentTranslation(key);
-        if (text.startsWith("Monitoring Error! CODE: "))
-            content = new TextComponentTranslation("message.hbmstfr.scene.monitoring_error",
-                    text.substring("Monitoring Error! CODE: ".length()));
+        ITextComponent content = new TextComponentTranslation(key, args);
         content.getStyle().setColor(color);
         for (EntityPlayer p : w.playerEntities)
             if (c.r.announcementMessages() && p.getDistanceSq(c.r.center) <= 128D * 128D)
@@ -185,7 +169,6 @@ final class StfrEmergencyPresentation {
         if (level > 0)
             c.sound(w, "alarms.notification", 4, 1);
         c.r.failure().recordBroadcast(w);
-        if (!key.isEmpty())
-            StfrVoicePacket.send(w, c.r.center, key);
+        StfrVoicePacket.send(w, c.r.center, key);
     }
 }

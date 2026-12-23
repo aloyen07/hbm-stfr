@@ -278,16 +278,18 @@ public class BlockLogicDevice extends Block implements ITileEntityProvider {
                 StfrLogicNetwork.Snapshot network = StfrLogicNetwork.inspect(world, pos);
                 StfrReactor reactor = network.reactor;
                 boolean closed = !state.getValue(CLOSED);
-                if (closed && reactor != null && reactor.runState() != StfrReactor.RunState.STARTUP
-                        && reactor.runState() != StfrReactor.RunState.MANUAL_RESTABILIZATION) {
-                    player.sendMessage(new TextComponentTranslation("message.hbmstfr.breaker.not_expected"));
-                    return true;
-                }
                 if (!closed && reactor != null && reactor.runState() != StfrReactor.RunState.OFFLINE)
                     return true;
-                if (closed && reactor != null && reactor.resources().energy() < 1_000_000L) {
-                    player.sendMessage(new TextComponentTranslation("message.hbmstfr.breaker.no_power"));
-                    return true;
+                if (closed && reactor != null && !reactor.emergency().canCloseOverheatBreakers(world)) {
+                    if (reactor.runState() != StfrReactor.RunState.STARTUP
+                            && reactor.runState() != StfrReactor.RunState.MANUAL_RESTABILIZATION) {
+                        player.sendMessage(new TextComponentTranslation("message.hbmstfr.breaker.not_expected"));
+                        return true;
+                    }
+                    if (reactor.resources().energy() < 1_000_000L) {
+                        player.sendMessage(new TextComponentTranslation("message.hbmstfr.breaker.no_power"));
+                        return true;
+                    }
                 }
                 world.setBlockState(pos, state.withProperty(CLOSED, closed), 3);
                 if (closed) {

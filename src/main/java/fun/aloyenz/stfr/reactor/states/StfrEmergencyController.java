@@ -26,6 +26,7 @@ import fun.aloyenz.stfr.reactor.physics.StfrTurbineOverheat;
 import fun.aloyenz.stfr.reactor.world.StfrAdvancements;
 import fun.aloyenz.stfr.security.StfrSecurity;
 import fun.aloyenz.stfr.security.StfrSecurityData;
+import fun.aloyenz.stfr.sound.STFRSounds;
 import fun.aloyenz.stfr.sound.StfrSceneSounds;
 import fun.aloyenz.stfr.structure.StfrBlockRole;
 import fun.aloyenz.stfr.structure.StfrStructureTemplate;
@@ -194,9 +195,19 @@ public final class StfrEmergencyController {
         return StfrSelfDestructControl.abortSelfDestruct(this, w);
     }
 
+    public boolean canCloseOverheatBreakers(World w) {
+        return r.runState() == TURBINE_OVERHEAT && StfrTurbineOverheat.canRecover(r.stateTicks())
+                && stage == StfrOverheatRecovery.BREAKERS && !mainframeConnected(w)
+                && StfrTurbineOverheatState.installedLenses(this, w) == 6;
+    }
+
     public boolean canConfirmTurbineOverheat(World w) {
         return r.runState() == TURBINE_OVERHEAT && StfrTurbineOverheat.canRecover(r.stateTicks())
-                && StfrTurbineOverheatState.installedLenses(this, w) == 6;
+                && StfrOverheatRecovery.ready(this, w);
+    }
+
+    public String overheatHint() {
+        return StfrOverheatRecovery.hint(stage);
     }
 
     public boolean confirmTurbineOverheat(World w) {
@@ -208,22 +219,22 @@ public final class StfrEmergencyController {
     }
 
     void rotorExplosion(World w, EnumFacing face) {
-        rotorExplosion(w, face, true);
+        rotorBlast(w, face);
+        if (r.runState() == CORE_VAPORIZING) {
+            BlockPos pos = r.center.offset(face, 9);
+            float pitch = .85F + w.rand.nextFloat() * .28F;
+            w.playSound(null, pos, StfrSceneSounds.get("explosion.bang"), SoundCategory.MASTER, 10, pitch);
+        } else
+            sound(w, "explosion.bang2", SoundCategory.MASTER, 10, .8F);
+        r.failure().shake(w, 128, 30, 100, 25);
     }
 
-    void rotorExplosion(World w, EnumFacing face, boolean shake) {
+    void rotorBlast(World w, EnumFacing face) {
         BlockPos pos = r.center.offset(face, 9);
         r.failure().blastDamage(w, pos, 3F);
         particles(w, pos, EnumParticleTypes.FIREWORKS_SPARK, 250, 1, .45);
         particles(w, pos, EnumParticleTypes.EXPLOSION_HUGE, 2, .5, 0);
         particles(w, pos, EnumParticleTypes.SMOKE_LARGE, 100, 1, .15);
-        if (r.runState() == CORE_VAPORIZING) {
-            float pitch = .85F + w.rand.nextFloat() * .28F;
-            w.playSound(null, pos, StfrSceneSounds.get("explosion.bang"), SoundCategory.MASTER, 10, pitch);
-        } else
-            sound(w, "explosion.bang2", SoundCategory.MASTER, 10, .8F);
-        if (shake)
-            r.failure().shake(w, 128, 30, 100, 25);
     }
 
     void shutdownRecovery(World w) {
@@ -283,11 +294,27 @@ public final class StfrEmergencyController {
         StfrEmergencyLenses.announceExpectedEmitters(this, w);
     }
 
+    void openRecoveryBreakers(World w) {
+        int opened = StfrLogicNetwork.openBreakers(w, r);
+        if (opened > 0 && r.runState() == TURBINE_OVERHEAT)
+            w.playSound(null, r.center, STFRSounds.BREAKER_SWITCH, SoundCategory.BLOCKS, 8F, .8F);
+        r.setBreakersOn(false);
+    }
+
     boolean breakersConnected(World w) {
+        if (closedBreakers(w) < 15)
+            return false;
+        r.setBreakersOn(true);
+        return true;
+    }
+
+    int closedBreakers(World w) {
+        int maximum = 0;
+        Set<StfrLogicNetwork.Snapshot> checked = new HashSet<>();
         for (TileEntity tile : w.loadedTileEntityList)
             if (tile instanceof TileEntityMultiFluidPort) {
                 StfrLogicNetwork.Snapshot net = StfrLogicNetwork.inspectRaw(w, tile.getPos());
-                if (net.reactor != r)
+                if (net.reactor != r || !checked.add(net))
                     continue;
                 boolean secure = manualNetwork != null && StfrSecurityData.get(w).policy(manualNetwork).enabled();
                 int count = 0;
@@ -299,32 +326,38 @@ public final class StfrEmergencyController {
                             && (!secure || StfrSecurity.enrolled(device, manualNetwork)))
                         count++;
                 }
-                if (count >= 15) {
-                    r.setBreakersOn(true);
-                    return true;
-                }
+                if (count >= 15)
+                    return count;
+                maximum = Math.max(maximum, count);
             }
-        return false;
+        return maximum;
     }
 
     boolean mainframeConnected(World w) {
-        for (TileEntity tile : w.loadedTileEntityList)
-            if (tile instanceof TileEntityLogicDevice
-                    && ((TileEntityLogicDevice) tile).kind() == BlockLogicDevice.Kind.MAINFRAME
-                    && StfrLogicNetwork.inspect(w, tile.getPos()).reactor == r
-                    && StfrLogicNetwork.inspect(w, tile.getPos()).ioAvailable)
-                return true;
-        return false;
+        return connectedMainframe(w) != null;
+    }
+
+    StfrLogicNetwork.Snapshot connectedMainframe(World w) {
+        for (TileEntity tile : w.loadedTileEntityList) {
+            if (!(tile instanceof TileEntityLogicDevice device) || device.kind() != BlockLogicDevice.Kind.MAINFRAME)
+                continue;
+            StfrLogicNetwork.Snapshot network = StfrLogicNetwork.inspect(w, tile.getPos());
+            // Damaged ports can retain the emergency panel link during turbine overheat.
+            if (network.reactor == r && network.statusAvailable())
+                return network;
+        }
+        return null;
+    }
+
+    void signalRecoveryStep(World w) {
+        repeated(w, "alarms.amogus", 4, 8, 0);
     }
 
     void nextStage(World w) {
         stage++;
-        repeated(w, "alarms.amogus", 4, 8, 0);
+        signalRecoveryStep(w);
         String[] voice = {"", "breakers", "reconnect_panel", "replace_lenses", "sstb"};
-        String[] objective = {"", "Engage 15 Reactor Breakers", "Reconnect Reactor Control Panel Via. Mainframe",
-                "Replace Auxiliary Quartz Lenses With STFR Plasma Lenses",
-                "Have At Least 2 Stabilizers Functional, Then Confirm Restabilization By Pressing SSTB"};
-        broadcast(w, "stfr.manual_restab." + voice[stage], "Current Objective: " + objective[stage], 1);
+        broadcast(w, "message.hbmstfr.scene.stfr.manual_restab." + voice[stage], 1);
     }
 
     void finish(World w, String advancement) {
@@ -413,12 +446,8 @@ public final class StfrEmergencyController {
         StfrEmergencyPresentation.stopMusic(this, w);
     }
 
-    public void broadcast(World w, String voice, String text, int level) {
-        StfrEmergencyPresentation.broadcast(this, w, voice, text, level);
-    }
-
-    void broadcast(World w, String voice, String text, int level, String key) {
-        StfrEmergencyPresentation.broadcast(this, w, voice, text, level, key);
+    public void broadcast(World w, String key, int level, Object... args) {
+        StfrEmergencyPresentation.broadcast(this, w, key, level, args);
     }
 
     public NBTTagCompound write() {

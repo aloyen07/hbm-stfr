@@ -116,7 +116,7 @@ final class StfrEmergencyDispatch {
             int clock = event.recoveryClock() ? c.recovery : tick;
             if (event.state() == state && event.tick() == clock
                     && (event.recoveryClock() || !frozen && !(state == STABILIZER_LOSS && c.recovering)))
-                c.broadcast(w, event.voice(), event.text(), event.level(), event.translationKey());
+                c.broadcast(w, event.translationKey(), event.level());
         }
         for (StfrEmergencyTimeline.TimedSound event : StfrEmergencyTimeline.SOUNDS) {
             if (event.state() != state || event.tick() != (event.recoveryClock() ? c.recovery : tick)

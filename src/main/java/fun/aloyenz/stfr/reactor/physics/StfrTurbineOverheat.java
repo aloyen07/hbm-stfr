@@ -10,6 +10,9 @@ public final class StfrTurbineOverheat {
     public static final double CASE_THRESHOLD = 5000;
     public static final int ROTORS_STOP = 120, BACKUP = 380, RESERVE = 572, SHIELD_LOST = 657;
     public static final int RECOVERY = 764, ARC = 1340, VENT = 1724, NOMINAL = 2108, RELAPSE = 2300;
+    public static final int VENT_WARNING = VENT - 20, VENT_END = VENT + 90;
+    public static final int MOTOR_CHARGE = NOMINAL - 135, ELECTRIC_CHARGE = NOMINAL - 120;
+    public static final int ANALYSIS = 1820, EMP = 1960, STABILIZATION_SIGNS = NOMINAL + 70;
     public static final int ARC_DURATION = 50, LIGHTNING = 3068, LOCKOUT = 3260;
     public static final int RED_LIGHT = 3360, GROWTH = 3452, FOUR_BLOCKS = 3540;
     public static final int DEBRIS = 3644, TEN_BLOCKS = 3836, FULL_SIZE = 4028, DETONATION = 4220;
@@ -81,7 +84,11 @@ public final class StfrTurbineOverheat {
     }
 
     public static double backgroundVibration(double tick) {
-        return tick < SHIELD_LOST || nominal(tick) ? 0 : .065 + .58 * progress(tick, DEBRIS, DEBRIS + 60);
+        if (tick < SHIELD_LOST || nominal(tick))
+            return 0;
+        if (tick < NOMINAL)
+            return .065 + .28 * progress(tick, NOMINAL - 48, NOMINAL);
+        return .065 + .58 * progress(tick, DEBRIS, DEBRIS + 60);
     }
 
     public static int restartTick(long center, int side) {

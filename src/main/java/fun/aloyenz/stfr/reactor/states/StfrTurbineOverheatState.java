@@ -1,6 +1,7 @@
 package fun.aloyenz.stfr.reactor.states;
 
 import static fun.aloyenz.stfr.reactor.StfrReactor.RunState.CORE_VAPORIZING;
+import static fun.aloyenz.stfr.reactor.StfrReactor.RunState.TURBINE_OVERHEAT;
 import static fun.aloyenz.stfr.reactor.physics.StfrTurbineOverheat.*;
 
 import java.util.Random;
@@ -64,6 +65,8 @@ final class StfrTurbineOverheatState {
             return;
         }
         event(c, world, tick);
+        if (canRecover(tick))
+            StfrOverheatRecovery.tick(c, world);
         effects(c, world, tick);
     }
 
@@ -73,6 +76,7 @@ final class StfrTurbineOverheatState {
             case ROTORS_STOP -> stopRotorSound(c, world);
             case BACKUP -> {
                 c.burst(world);
+                c.r.failure().glassBlowout(world);
                 say(c, world, "connect_backup", 1);
             }
             case RESERVE -> {
@@ -91,25 +95,28 @@ final class StfrTurbineOverheatState {
             }
             case ARC, RELAPSE -> {
                 boolean relapse = tick == RELAPSE;
-                c.sound(world, relapse ? "explosion.huge_explosion" : "explosion.shieldboom", SoundCategory.AMBIENT, 12,
-                        relapse ? .9F : 1.1F);
-                c.particles(world, c.r.center, EnumParticleTypes.EXPLOSION_HUGE, relapse ? 5 : 2, 1.5, 0);
-                c.particles(world, c.r.center, EnumParticleTypes.FIREWORKS_SPARK, 180, 1, .75);
+                if (relapse) {
+                    StfrEmergencyPresentation.burst(c, world, true, false);
+                } else {
+                    c.sound(world, "explosion.shieldboom", SoundCategory.AMBIENT, 12, 1.1F);
+                    c.particles(world, c.r.center, EnumParticleTypes.EXPLOSION_HUGE, 2, 1.5, 0);
+                    c.particles(world, c.r.center, EnumParticleTypes.FIREWORKS_SPARK, 180, 1, .75);
+                }
                 StfrCoreFlashPacket.selfDestruct(world, c.r.center, relapse ? 1.85F : 1.55F, 155, 0);
                 world.playSound(null, c.r.center, SoundEvents.ENTITY_LIGHTNING_THUNDER, SoundCategory.WEATHER, 4, 1);
                 c.r.failure().shake(world, 128, relapse ? 40 : 32, 125, relapse ? 16 : 12);
                 say(c, world, tick == ARC ? "arc" : "relapse", 3);
             }
-            case VENT -> {
-                world.playSound(null, c.r.center, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 6, .6F);
-                say(c, world, "vent", 1);
-            }
+            case VENT_WARNING -> say(c, world, "vent", 1);
+            case ANALYSIS -> say(c, world, "analysis", 1);
+            case EMP -> say(c, world, "emp", 1);
             case NOMINAL -> {
-                c.sound(world, "explosion.huge_explosion", SoundCategory.AMBIENT, 8, 1);
+                c.r.failure().shake(world, 128, 30, 125, 14);
+                c.sound(world, "explosion.nominal_blast", SoundCategory.AMBIENT, 8, 1);
                 c.particles(world, c.r.center, EnumParticleTypes.EXPLOSION_HUGE, 2, 1, 0);
                 stopRunningRotors(c, world);
-                say(c, world, "nominal", 1);
             }
+            case STABILIZATION_SIGNS -> say(c, world, "nominal", 1);
             case LIGHTNING -> say(c, world, "pressure", 3);
             case LOCKOUT -> {
                 stopRunningRotors(c, world);
@@ -119,8 +126,9 @@ final class StfrTurbineOverheatState {
                 c.r.failure().blastDamage(world, c.r.center, 6F);
                 for (EnumFacing side : EnumFacing.VALUES) {
                     c.r.ejectSelfDestructRotor(world, side);
-                    c.rotorExplosion(world, side, false);
+                    c.rotorBlast(world, side);
                 }
+                c.sound(world, "explosion.bang2", SoundCategory.MASTER, 10, .8F);
                 c.r.failure().crashMainframes(world, DETONATION - LOCKOUT);
                 say(c, world, "evacuate", 3);
             }
@@ -181,14 +189,16 @@ final class StfrTurbineOverheatState {
     }
 
     static boolean confirm(StfrEmergencyController c, World world) {
-        if (!canRecover(c.r.stateTicks()))
+        if (c.r.runState() != TURBINE_OVERHEAT || !canRecover(c.r.stateTicks()))
             return false;
-        int installed = installedLenses(c, world);
-        if (installed < 6) {
+        if (!c.canConfirmTurbineOverheat(world)) {
+            int installed = installedLenses(c, world);
             if (c.r.announcementMessages())
                 for (EntityPlayer player : world.playerEntities)
                     if (player.getDistanceSq(c.r.center) <= 128D * 128D)
-                        player.sendMessage(new TextComponentTranslation(TEXT + "lenses", installed));
+                        player.sendMessage(installed < 6
+                                ? new TextComponentTranslation(TEXT + "lenses", installed)
+                                : new TextComponentTranslation(c.overheatHint()));
             return false;
         }
         say(c, world, "recovered", 0);
@@ -247,6 +257,6 @@ final class StfrTurbineOverheatState {
     }
 
     private static void say(StfrEmergencyController c, World world, String id, int level) {
-        c.broadcast(world, "", id, level, TEXT + id);
+        c.broadcast(world, TEXT + id, level);
     }
 }

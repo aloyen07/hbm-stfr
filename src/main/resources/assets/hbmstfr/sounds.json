@@ -741,6 +741,11 @@
       "hbmstfr:explosions/vapor_impact"
     ]
   },
+  "effects.explosion.nominal_blast": {
+    "sounds": [
+      "hbmstfr:explosions/nominal_blast"
+    ]
+  },
   "effects.explosion.shieldboom": {
     "sounds": [
       {
@@ -1226,7 +1231,7 @@
     "sounds": [
       {
         "stream": true,
-        "volume": 0.65,
+        "volume": 0.75,
         "name": "hbmstfr:music/alexandr_zhelanov_soul_ripper"
       }
     ]
@@ -4911,6 +4916,22 @@
       }
     ]
   },
+  "voice.ru.scene.turbine_overheat.analysis": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/scene.turbine_overheat.analysis",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.scene.turbine_overheat.analysis": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/scene.turbine_overheat.analysis",
+        "stream": true
+      }
+    ]
+  },
   "voice.ru.scene.turbine_overheat.arc": {
     "sounds": [
       {
@@ -4971,6 +4992,22 @@
     "sounds": [
       {
         "name": "hbmstfr:voice/en/scene.turbine_overheat.diameter",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ru.scene.turbine_overheat.emp": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/ru/scene.turbine_overheat.emp",
+        "stream": true
+      }
+    ]
+  },
+  "voice.en.scene.turbine_overheat.emp": {
+    "sounds": [
+      {
+        "name": "hbmstfr:voice/en/scene.turbine_overheat.emp",
         "stream": true
       }
     ]

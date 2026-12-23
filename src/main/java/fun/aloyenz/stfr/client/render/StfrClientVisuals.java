@@ -134,9 +134,12 @@ public final class StfrClientVisuals {
                 StfrSteamParticle.emit(world, BlockPos.fromLong(entry.getKey()), (int) (state.ticks + elapsed));
             }
             if (state.runState == StfrReactor.RunState.TURBINE_OVERHEAT.getId()) {
-                int age = (int) (state.ticks + elapsed) - StfrTurbineOverheat.VENT;
-                if (age >= 0 && age < 90)
-                    StfrSteamParticle.vent(world, BlockPos.fromLong(entry.getKey()), age);
+                int tick = (int) (state.ticks + elapsed);
+                BlockPos center = BlockPos.fromLong(entry.getKey());
+                StfrOverheatCue.play(world, center, state.lastCueTick, tick);
+                state.lastCueTick = Math.max(state.lastCueTick, tick);
+                if (tick >= StfrTurbineOverheat.VENT && tick < StfrTurbineOverheat.VENT_END)
+                    StfrSteamParticle.vent(world, center, tick - StfrTurbineOverheat.VENT);
             }
             boolean shutdown = state.runState == StfrReactor.RunState.SHUTDOWN_FAILURE.getId()
                     && state.recoveryTicks == 0 && state.ticks + elapsed >= 4950 && state.ticks + elapsed < 5300;
@@ -191,9 +194,23 @@ public final class StfrClientVisuals {
                 electrodeMask, digamma, destabilizerStage, destabilizerTicks, selfCharge, coreOpacity, previousOpacity,
                 world.getTotalWorldTime());
         next.arcSeed = arcSeed;
+        if (previous != null && previous.runState == runState && previous.arcSeed == arcSeed)
+            next.lastCueTick = previous.lastCueTick;
         if (previous != null)
             next.plasmaRadius = previous.plasmaRadius;
         STATES.put(center.toLong(), next);
+    }
+
+    static int overheatTick(World world, BlockPos center) {
+        if (!turbineOverheating(world, center))
+            return -1;
+        Snapshot state = STATES.get(center.toLong());
+        return state.ticks + (int) (world.getTotalWorldTime() - state.time);
+    }
+
+    public static boolean turbineOverheating(World world, BlockPos center) {
+        Snapshot snapshot = currentWorld == world ? STATES.get(center.toLong()) : null;
+        return snapshot != null && snapshot.runState == StfrReactor.RunState.TURBINE_OVERHEAT.getId();
     }
 
     public static double rotorAngle(World world, BlockPos center, float partialTicks, EnumFacing side) {
@@ -398,6 +415,7 @@ public final class StfrClientVisuals {
         double plasmaRadius;
         final double angle;
         int arcSeed;
+        int lastCueTick = -1;
         final int velocity, runState, ticks, recoveryTicks;
         final boolean unstable;
         final boolean coreExists, digamma;

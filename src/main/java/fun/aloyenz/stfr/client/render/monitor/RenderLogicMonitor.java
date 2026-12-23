@@ -21,6 +21,7 @@ import fun.aloyenz.stfr.block.logic.BlockLogicDevice;
 import fun.aloyenz.stfr.block.logic.BlockLogicMonitor;
 import fun.aloyenz.stfr.logic.monitor.StfrMonitorDisplay;
 import fun.aloyenz.stfr.logic.monitor.StfrMonitorInterference;
+import fun.aloyenz.stfr.logic.monitor.StfrMonitorLayouts;
 import fun.aloyenz.stfr.tile.logic.TileEntityLogicDevice;
 
 /** Original sign skin and four-line, full-bright STFR readout. */
@@ -103,7 +104,10 @@ public final class RenderLogicMonitor extends TileEntitySpecialRenderer<TileEnti
                 for (int i = 0; i < 4; i++) {
                     int alarm = tile.monitorColor(i);
                     int color = alarm == 0xFF5555 && !redPhase ? 0xF4F4F4 : alarm;
-                    drawLine(font, tile.monitorLine(i), -18 + i * 10, color, 0.008F);
+                    drawLine(font,
+                            StfrMonitorLayouts.localize(tile.monitorLine(i),
+                                    (key, args) -> I18n.format(key, args).replace('&', '§')),
+                            -18 + i * 10, color, 0.008F);
                 }
             }
         } finally {

@@ -6,78 +6,8 @@ import fun.aloyenz.stfr.reactor.simulation.StfrCoreSimulation;
 /** One independent set of probe controls per chapter. */
 final class PhysicsLesson {
 
-    record Spread(String title, String intro, String equation, String notation, String task) {
-
-    }
-    private static final Spread[] RU = {
-            new Spread("Температура и скорость",
-                    "Скорость реакции зависит от температуры. Перегрев может замедлить синтез.", "rate",
-                    "T* — температура пика D–D. При θ = 1 имеем T = T*. ξ — число реакций типа j за тик.",
-                    "Найдите вершину графика. Сравните D–D и смесь D–T при том же запасе вещества."),
-            new Spread("Подавление", "Чем выше подавление S, тем меньше доля f, доступная для управляемых реакций.",
-                    "suppression", "m — число рабочих секций, до четырёх. Скобки означают округление вниз.",
-                    "Выставьте S = 100. При m = 4 управляемый синтез прекращается."),
-            new Spread("Расход топлива",
-                    "Одна реакция D–T расходует по единице дейтерия и трития. В смеси возможен и канал D–D.",
-                    "consumption",
-                    "Коэффициент a показывает расход вещества i на единицу реакции j. Сумма даёт расход за тик.",
-                    "Выберите D–T. Сравните расход D и T в разных точках графика."),
-            new Spread("Энергия реакции",
-                    "Даже при одинаковой скорости две реакции могут выделять разное количество энергии.", "release",
-                    "q — энергия одной реакции. Q — сумма за тик до распределения между ядром, корпусом и потерями.",
-                    "Сравните пики D–D и D–T. Для выработки HE важна и доля энергии, которую можно собрать."),
-            new Spread("Смещение и разгон",
-                    "Смещение b задаёт направление и силу разгона ядра. Знак скорости показывает направление.",
-                    "torque",
-                    "m — число рабочих секций, до четырёх. A меняет вращение r за тик. Пульт показывает v в RPM.",
-                    "Смените знак b. Уменьшите m и сравните разгон до учёта сопротивления."),
-            new Spread("Сопротивление",
-                    "Чем быстрее вращается ядро, тем сильнее оно тормозится. Влияет и давление корпуса.", "drag",
-                    "При |v| от 3 000 RPM в расчёт L входит давление корпуса Pc. Ниже порога действует другой закон.",
-                    "Оставьте скорость 100 000 RPM. Поднимите Pc и проследите, как меняются потери за тик."),
-            new Spread("Скорость во времени",
-                    "Каждый тик к вращению добавляется разгон. Сопротивление направлено против движения.", "spin",
-                    "sgn — знак вращения. Формула для |v| от 3 000 RPM. У нуля торможение ступенчатое.",
-                    "Выберите снимок и задайте обратное смещение. Найдите момент смены направления. Pc постоянно."),
-            new Spread("Установившиеся обороты", "Когда разгон и сопротивление равны, скорость перестаёт меняться.",
-                    "balance", "Формула применима при |v*| от 3 000 RPM. Знак скорости совпадает со знаком смещения.",
-                    "График даёт прогноз через 600 с при постоянном Pc. "
-                            + "Сравните его с пределом v*. Прочерк — вне диапазона.")};
-    private static final Spread[] EN = {
-            new Spread("Temperature and rate",
-                    "Reaction rate depends on temperature. Too much heat can slow fusion down.", "rate",
-                    "D–D peaks at θ = 1. Add the reaction counts ξ of all channels j over one tick to get R.",
-                    "Find the peak. Compare D–D and D–T with the same total amount of material."),
-            new Spread("Suppression",
-                    "A higher suppression S reduces the fraction f available to controlled reactions.", "suppression",
-                    "m counts working sections, up to four. The brackets round down to an integer.",
-                    "Set S to 100. With m = 4 controlled fusion stops."),
-            new Spread("Fuel consumption",
-                    "D–T consumes one unit each of deuterium and tritium. D–D can also occur in the mixture.",
-                    "consumption",
-                    "Coefficient a is the amount of substance i used per unit of reaction j. Sum over a tick.",
-                    "Choose D–T. Compare D and T consumption at different temperatures."),
-            new Spread("Energy release", "Two reactions at the same rate can release different amounts of energy.",
-                    "release",
-                    "q is energy per reaction. Q is the gross energy per tick before heat routing and losses.",
-                    "Compare D–D and D–T peaks. Electrical output also depends on the fraction that can be collected."),
-            new Spread("Offset and drive",
-                    "Offset b sets the strength and direction of the drive. The sign of speed shows direction.",
-                    "torque",
-                    "m counts working sections, up to four. A changes rotation r per tick. The panel shows v in RPM.",
-                    "Reverse b. Reduce m and compare the drive before drag is applied."),
-            new Spread("Drag", "A faster core experiences stronger drag. Casing pressure matters too.", "drag",
-                    "At |v| of 3,000 RPM and above, drag L includes "
-                            + "casing pressure Pc. Below that speed the rule changes.",
-                    "Keep speed at 100,000 RPM. Increase Pc and observe the loss per tick."),
-            new Spread("Speed over time", "Each tick adds drive to the rotation. Drag acts against motion.", "spin",
-                    "sgn gives the direction of spin. Above 3,000 RPM "
-                            + "use this equation. Near zero, drag changes in steps.",
-                    "Take a snapshot and reverse the offset. Find the change of direction. Pc stays constant."),
-            new Spread("Steady speed", "When drive balances drag, speed stops changing.", "balance",
-                    "Valid for |v*| of at least 3,000 RPM. Speed has the same sign as the offset.",
-                    "Compare speed after 600 s at fixed Pc with the "
-                            + "limit v*. A dash means the formula is out of range.")};
+    private static final String[] EQUATIONS = {"rate", "suppression", "consumption", "release", "torque", "drag",
+            "spin", "balance"};
 
     final boolean spin;
     PhysicsExperiment data;
@@ -98,12 +28,12 @@ final class PhysicsLesson {
         load(PhysicsExperiment.example(false), 0);
     }
 
-    Spread spread(boolean ru) {
-        return spread(ru, page);
+    SimulatorLessons.Page spread(SimulatorLessons lessons) {
+        return spread(lessons, page);
     }
 
-    Spread spread(boolean ru, int index) {
-        return (ru ? RU : EN)[index + (spin ? 4 : 0)];
+    SimulatorLessons.Page spread(SimulatorLessons lessons, int index) {
+        return lessons.page(EQUATIONS[index + (spin ? 4 : 0)]);
     }
 
     void load(PhysicsExperiment snapshot, int source) {

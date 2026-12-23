@@ -135,10 +135,10 @@ public final class StfrCoreVaporizingState {
 
     private static void eject(StfrEmergencyController c, World world, EnumFacing side) {
         c.r.ejectVaporizingSection(world, side);
-        c.rotorExplosion(world, side, true);
+        c.rotorExplosion(world, side);
     }
 
     private static void announce(StfrEmergencyController c, World world, String line, int severity) {
-        c.broadcast(world, "", line, severity, TEXT + line);
+        c.broadcast(world, TEXT + line, severity);
     }
 }

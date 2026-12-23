@@ -59,9 +59,9 @@ final class SimulatorPreviews {
             }
             case 8 -> screen.go(1);
             case 9 -> {
-                screen.editor.addPage(
-                        new Page("Пульт 01").add(Kind.GRAPH, "CTEMP", 0, 0, 4, 3).add(Kind.LAMP, "CORE", 0, 3, 2, 1)
-                                .add(Kind.BAR, "SHIELD", 2, 3, 2, 1).add(Kind.PIE, "CORE_", 0, 4, 4, 3));
+                screen.editor.addPage(new Page(screen.tr("panel_number", "01")).add(Kind.GRAPH, "CTEMP", 0, 0, 4, 3)
+                        .add(Kind.LAMP, "CORE", 0, 3, 2, 1).add(Kind.BAR, "SHIELD", 2, 3, 2, 1)
+                        .add(Kind.PIE, "CORE_", 0, 4, 4, 3));
                 screen.page().items.get(0).max = 0;
             }
             case 10 -> {

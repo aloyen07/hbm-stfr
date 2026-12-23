@@ -43,17 +43,17 @@ class ContainmentBookTest {
     @Test
     void shieldForecast() {
         var lab = new ContainmentLesson(0);
-        assertEquals("shield_gain", lab.text(4, true).equation());
+        assertEquals("shield_gain", lab.equation(4));
         assertEquals(92, lab.forecast()[150], 1e-8);
         lab.coverage = .75;
         assertEquals(80, lab.forecast()[150], 1e-8);
         lab.coverage = .5;
         assertTrue(lab.forecast()[150] < 80);
         lab.example(4);
-        assertEquals("shield_loss", lab.text(4, true).equation());
+        assertEquals("shield_loss", lab.equation(4));
         assertEquals(56, lab.forecast()[150], 1e-8);
         lab.working = 0;
-        assertEquals("shield_off", lab.text(4, true).equation());
+        assertEquals("shield_off", lab.equation(4));
         assertTrue(lab.forecast()[150] < 1);
     }
 }

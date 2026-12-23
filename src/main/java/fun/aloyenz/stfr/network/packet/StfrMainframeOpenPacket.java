@@ -137,6 +137,9 @@ public final class StfrMainframeOpenPacket implements IMessage {
             case MELTDOWN :
                 hint = "gui.hbmstfr.mainframe.hint.meltdown";
                 break;
+            case TURBINE_OVERHEAT :
+                hint = reactor.emergency().overheatHint();
+                break;
             case SHUTDOWN_FAILURE :
                 hint = recoveryReady
                         ? "gui.hbmstfr.mainframe.hint.shutdown_failure"

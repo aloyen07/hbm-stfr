@@ -1066,9 +1066,17 @@
         "ru": "Аварийный сброс давления.",
         "en": "Emergency pressure relief initiated."
       },
+      "scene.turbine_overheat.analysis": {
+        "ru": "Найден альтернативный вариант стабилизации. Анализ...",
+        "en": "Alternative stabilization method found. Analyzing..."
+      },
+      "scene.turbine_overheat.emp": {
+        "ru": "Запуск электромагнитного импульса для стабилизации ядра.",
+        "en": "Initiating an electromagnetic pulse to stabilize the core."
+      },
       "scene.turbine_overheat.nominal": {
-        "ru": "Показатели возвращаются к исходным значениям. Ядро проявляет признаки стабилизации.",
-        "en": "Readings are returning to baseline. The core shows signs of stabilization."
+        "ru": "Ядро подаёт признаки стабилизации.",
+        "en": "The core shows signs of stabilization."
       },
       "scene.turbine_overheat.relapse": {
         "ru": "Срыв стабилизации. Угроза потери удержания ядра.",

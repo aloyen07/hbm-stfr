@@ -1,0 +1,56 @@
+{
+  "masslaw": {
+    "title": "Mass action",
+    "intro": "D–T depends on both amounts. Increase both together at constant temperature.",
+    "note": "N* is a reference amount. Orders p come from the recipe. k includes common factors. D–D uses a separate law.",
+    "task": "Compare D–T extent per tick with the linear gold reference at half loading. D:T is 1:1."
+  },
+  "ratio": {
+    "title": "Stoichiometry",
+    "intro": "Each D–T event needs one part of each fuel. Excess D cannot replace T.",
+    "note": "ν is the cost per event. Gold shows the stock limit. Teal is tick yield relative to 1:1 at θ = 0.6.",
+    "task": "Find the best D fraction. Does the stock limit change with temperature?"
+  },
+  "shared": {
+    "title": "Competing reactions",
+    "intro": "Several reactions draw from the same deuterium inventory.",
+    "note": "ξ counts events. Higher priorities go first. Requests at equal priority share shortages.",
+    "task": "Half is D. Replace T with He-3 in the other half. Compare both channels at different temperatures."
+  },
+  "ash": {
+    "title": "Reaction products",
+    "intro": "As helium-4 builds up, less room remains for fuel at fixed total amount.",
+    "note": "x is the He-4 share. D and T split the rest equally. Gold is the clean reference.",
+    "task": "Replace a quarter with helium. How much power remains? Each trial excludes feed and exhaust."
+  },
+  "blend": {
+    "title": "Mixture builder",
+    "intro": "Compare equal totals. Select A or B. Click symbols to cycle substances and drag their weights.",
+    "note": "Weights are normalized. X is temperature relative to nominal. Teal is A, gold is B.",
+    "task": "Compare gross power, total reactant use and core plus casing heat before extraction. Zero weights give an empty trial."
+  },
+  "feedback": {
+    "title": "Feedback",
+    "intro": "Higher circulation can counter a temperature rise. What if the command is reversed?",
+    "note": "e is casing temperature error in °C. K changes flow in percentage points per degree. Flow is bounded.",
+    "task": "X is error, Y its change per tick. Reverse K. Which errors shrink? Gold marks zero."
+  },
+  "fixedpoint": {
+    "title": "Operating points",
+    "intro": "Input matches removal at equilibrium. Apply a 15 °C disturbance.",
+    "note": "T* is initial casing temperature. Hold input at initial removal. Compare +K and −K without delay.",
+    "task": "Track error over 9 s. Growing error means departure. Pump saturation can stop growth away from the target."
+  },
+  "lag": {
+    "title": "Control delay",
+    "intro": "Old readings can keep the pump running at full flow after temperature falls.",
+    "note": "d is delay in ticks. Initial flow holds until the first reading. This teaching controller sets flow immediately within 0–100%.",
+    "task": "Compare delayed and instant responses to a 15 °C step. Increase delay until error crosses zero."
+  },
+  "swing": {
+    "title": "Oscillations",
+    "intro": "Overcorrecting old measurements can sustain oscillation around the target.",
+    "note": "A is peak absolute error in the final 30 s. Gold marks the target. Initial error is +15 °C.",
+    "task": "Tune K and delay for low A. Check for decay. This trial isolates the casing at constant heat input."
+  }
+}

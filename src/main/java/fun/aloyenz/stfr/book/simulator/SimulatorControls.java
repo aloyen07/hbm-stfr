@@ -34,9 +34,8 @@ final class SimulatorControls {
             return;
         boolean earlyStop = cmd.equals("SSTB") && screen.s.canStop() && screen.sim.attempt != null
                 && screen.sim.attempt.task != Task.STOP;
-        screen.practice.guarded(earlyStop
-                ? screen.tr("Нельзя останавливать реактор до зачёта.", "Keep the reactor running until you pass.")
-                : null, () -> executeCommand(cmd));
+        screen.practice.guarded(earlyStop ? screen.tr("keep_the_reactor_running_until_you_pass") : null,
+                () -> executeCommand(cmd));
     }
 
     private void executeCommand(String cmd) {
@@ -45,17 +44,16 @@ final class SimulatorControls {
         else if (cmd.equals("SSTB")) {
             if (!screen.s.pulse()) {
                 if (screen.s.phase == RUNNING && !screen.s.key)
-                    screen.message(screen.tr("Нужны 6 секций, щит от 60%, нагрузка до 20%",
-                            "Needs 6 sections, shield ≥60%, stress ≤20%"));
+                    screen.message(screen.tr("needs_6_sections_shield_60_stress_20"));
                 else
-                    screen.message(screen.tr("Команда заблокирована", "Command blocked"));
+                    screen.message(screen.tr("command_blocked"));
                 return;
             }
             screen.sim.play();
         } else {
             int n = control(cmd);
             if (n < 0) {
-                screen.message(screen.tr("Неизвестный сигнал", "Unknown command"));
+                screen.message(screen.tr("unknown_command"));
                 return;
             }
             screen.s.controls[n] = screen.s.controls[n] == 0 ? 100 : 0;
@@ -64,12 +62,12 @@ final class SimulatorControls {
     }
 
     private void launch() {
-        screen.button("KEY   " + (screen.s.key ? "ON" : "OFF"), 248, 44, 92, screen.s.key, () -> command("KEY"));
+        screen.button("KEY   " + (screen.s.key ? screen.tr("enabled") : screen.tr("disabled")), 248, 44, 92,
+                screen.s.key, () -> command("KEY"));
         screen.button("SSTB", 344, 44, 96, false, () -> command("SSTB"));
-        screen.label(screen.tr("Рубильники", "Breakers") + "    " + Integer.bitCount(screen.s.breakers) + " / 15", 250,
-                64, 137, DIM);
+        screen.label(screen.tr("breakers") + "    " + Integer.bitCount(screen.s.breakers) + " / 15", 250, 64, 137, DIM);
         if (screen.s.phase == BREAKERS)
-            screen.mid(num((2400 - screen.s.age) / 20D) + " s", 388, 64, 50, GOLD);
+            screen.mid(num((2400 - screen.s.age) / 20D) + " " + screen.tr("s"), 388, 64, 50, GOLD);
         for (int i = 0; i < 15; i++) {
             int n = i;
             screen.button("" + (i + 1), 249 + (i % 5) * 38, 78 + 16 * (i / 5), 35, (screen.s.breakers & (1 << i)) != 0,
@@ -83,35 +81,28 @@ final class SimulatorControls {
                             });
                     });
         }
-        screen.button(screen.tr("Быстрый запуск", "Fast start"), 248, 132, 192, screen.s.phase == OFFLINE,
-                () -> screen.practice.guarded(screen.s.phase == OFFLINE
-                        ? screen.tr("Требуется ручной пуск. Быстрый пуск запрещён.",
-                                "Start manually. Fast start is prohibited.")
-                        : null, () -> {
-                            if (screen.sim.fastStart())
-                                screen.sim.play();
-                            else
-                                screen.message(screen.tr("Пуск не выполнен", "Start unsuccessful"));
-                        }));
+        screen.button(screen.tr("fast_start"), 248, 132, 192, screen.s.phase == OFFLINE, () -> screen.practice.guarded(
+                screen.s.phase == OFFLINE ? screen.tr("start_manually_fast_start_is_prohibited") : null, () -> {
+                    if (screen.sim.fastStart())
+                        screen.sim.play();
+                    else
+                        screen.message(screen.tr("start_unsuccessful"));
+                }));
         String hint = switch (screen.s.phase) {
-            case OFFLINE -> screen.tr("Включите KEY и нажмите SSTB. Для быстрого пуска оставьте реактор отключённым.",
-                    "Enable KEY and press SSTB. Fast start requires an offline reactor.");
-            case LOCKING -> screen.tr("Люки закрываются.", "Hatches closing.");
-            case BREAKERS -> screen.tr("Замкните все рубильники и нажмите SSTB.", "Close all breakers and press SSTB.");
-            case STARTUP ->
-                screen.tr("Идёт пуск. Следите за питанием и розжигом.", "Starting. Watch input power and ignition.");
+            case OFFLINE -> screen.tr("enable_key_and_press_sstb_fast_start");
+            case LOCKING -> screen.tr("hatches_closing");
+            case BREAKERS -> screen.tr("close_all_breakers_and_press_sstb");
+            case STARTUP -> screen.tr("starting_watch_input_power_and_ignition");
             case RUNNING -> screen.s.key
-                    ? screen.tr("Проверьте шесть секций. Для остановки отключите KEY и нажмите SSTB.",
-                            "Check all six sections, turn KEY off and press SSTB to stop.")
-                    : screen.tr("Остановка   /   SSTB", "Shutdown   /   SSTB") + "\n" + screen.tr("Щит ", "Shield ")
-                            + num(screen.values.get("SHIELD")) + "%  (min 60%)\n" + screen.tr("Нагрузка ", "Stress ")
-                            + num(screen.values.get("SSTRESS")) + "%  (max 20%)\n" + screen.tr("Секции ", "Sections ")
-                            + screen.s.working() + " / 6";
-            case STOPPING -> screen.tr("Отмена с 1 до 12 с. Включите KEY.", "To cancel at 1–12 s, enable KEY.");
+                    ? screen.tr("check_all_six_sections_turn_key_off")
+                    : screen.tr("shutdown_sstb") + "\n" + (screen.tr("shield") + " ") + num(screen.values.get("SHIELD"))
+                            + "%  (min 60%)\n" + (screen.tr("stress") + " ") + num(screen.values.get("SSTRESS"))
+                            + "%  (max 20%)\n" + (screen.tr("controls.sections") + " ") + screen.s.working() + " / 6";
+            case STOPPING -> screen.tr("to_cancel_at_1_12_s_enable");
             case ACCIDENT -> screen.phase();
         };
         screen.lines(hint, 250, 155, 188, 4, screen.s.phase == ACCIDENT ? RED : INK);
-        row(screen.tr("Время этапа", "Phase time"), num(screen.s.age / 20D) + " s", 201);
+        row(screen.tr("phase_time"), num(screen.s.age / 20D) + " " + screen.tr("s"), 201);
         screen.box(248, 216, 192, 3, LINE);
         int period = screen.s.phase == LOCKING
                 ? 100
@@ -158,15 +149,12 @@ final class SimulatorControls {
         switch (screen.panel.page) {
             case 0 -> launch();
             case 1 -> {
-                String[] tags = screen.words("Подавление|Смещение|Проницаемость|Лазеры|Отвод|Насос",
-                        "Suppression|Offset|Permeability|Lasers|Venting|Pump");
+                String[] tags = screen.words("list.suppression_pump", 6);
                 for (int i = 0; i < tags.length; i++)
                     regulator(i + ControlLayout.SUPPRESSION, tags[i], 45 + i * 25);
-                screen.button(screen.tr("Обогрев", "Heater"), 248, 197, 192,
-                        screen.s.controls[ControlLayout.HEATER] != 0, () -> command("HEATER"));
-                screen.mid(
-                        screen.tr("Shift   ±10    /    ЛКМ по числу   ввод", "Shift   ±10    /    Click value to type"),
-                        248, 214, 192, DIM);
+                screen.button(screen.tr("heater"), 248, 197, 192, screen.s.controls[ControlLayout.HEATER] != 0,
+                        () -> command("HEATER"));
+                screen.mid(screen.tr("shift_10_click_value_to_type"), 248, 214, 192, DIM);
             }
             case 4 -> {
                 for (int i = 0; i < 6; i++) {
@@ -174,24 +162,25 @@ final class SimulatorControls {
                     screen.button(SIDE[i] + " " + screen.s.fuels[i] + "  " + screen.s.amounts[i] + " mB", 248,
                             44 + 16 * i, 192, screen.side == n, () -> screen.side = n);
                 }
-                regulator(screen.side, screen.tr("Подача", "Feed") + " " + SIDE[screen.side], 145);
-                screen.button(
-                        screen.s.broken[screen.side] ? screen.tr("Починить", "Repair") : screen.tr("Сломать", "Break"),
-                        248, 174, 94, screen.s.broken[screen.side], () -> {
+                regulator(screen.side, screen.tr("feed") + " " + SIDE[screen.side], 145);
+                screen.button(screen.s.broken[screen.side] ? screen.tr("repair") : screen.tr("break"), 248, 174, 94,
+                        screen.s.broken[screen.side], () -> {
                             if (screen.editable())
-                                screen.practice.guarded((screen.s.broken[screen.side]
-                                        ? screen.tr("Нельзя ремонтировать секцию ", "Cannot repair section ")
-                                        : screen.tr("Нельзя отключать секцию ", "Cannot disable section "))
-                                        + SIDE[screen.side], () -> {
+                                screen.practice.guarded(
+                                        (screen.s.broken[screen.side]
+                                                ? (screen.tr("cannot_repair_section") + " ")
+                                                : (screen.tr("cannot_disable_section") + " ")) + SIDE[screen.side],
+                                        () -> {
                                             screen.s.broken[screen.side] = !screen.s.broken[screen.side];
                                             screen.sim.changed(SIDE[screen.side] + " "
-                                                    + (screen.s.broken[screen.side] ? "OFF" : "ON"));
+                                                    + (screen.s.broken[screen.side]
+                                                            ? screen.tr("disabled")
+                                                            : screen.tr("enabled")));
                                         });
                         });
-                screen.button(screen.tr("Извлечь", "Remove"), 346, 174, 94, false,
+                screen.button(screen.tr("remove"), 346, 174, 94, false,
                         () -> screen.fuelPanel.changeCapsule(screen.side, "", 0, ""));
-                screen.lines(screen.tr("Верх и низ работают без капсул. Заправка через лист F.",
-                        "Up and down need no capsule. Use F to refuel."), 249, 197, 189, 3, DIM);
+                screen.lines(screen.tr("up_and_down_need_no_capsule_use"), 249, 197, 189, 3, DIM);
             }
             case 7 -> {
                 screen.charts.pie("CORE_", 248, 45, 192, 86);
@@ -215,7 +204,8 @@ final class SimulatorControls {
                 for (int i = screen.offset; i < Math.min(times.size(), screen.offset + 10); i++) {
                     long t = times.get(i);
                     int y = 44 + (i - screen.offset) * 16;
-                    screen.button(num(t / 20D) + " s", 248, y, 52, t <= screen.sim.cursor, () -> screen.sim.seek(t));
+                    screen.button(num(t / 20D) + " " + screen.tr("s"), 248, y, 52, t <= screen.sim.cursor,
+                            () -> screen.sim.seek(t));
                     String event = screen.sim.events.get(t);
                     screen.label(event, 305, y + 2, 133, INK);
                     if (screen.over(305, y, 134, 14))

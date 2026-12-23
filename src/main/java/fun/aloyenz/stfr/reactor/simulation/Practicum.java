@@ -14,38 +14,32 @@ public final class Practicum {
 
     public enum Task {
 
-        PRESSURE("Стабилизация давления", "Pressure control", 10),
-        SHIELD("Восстановление щита", "Shield recovery", 5),
-        HEAT("Тепловое равновесие", "Thermal equilibrium", 5),
-        START("Холодный старт и выход на мощность", "Cold start to operating power", 10),
-        MIX("Переход с D-D на D-T", "Switch from D-D to D-T", 10),
-        POWER("Удержание мощности", "Steady power", 60),
-        LOSS("Потеря секции", "Section loss", 15),
-        ECONOMY("Экономия топлива", "Fuel economy", 30),
-        STOP("Штатная остановка", "Normal shutdown", 0);
+        PRESSURE(10),
+        SHIELD(5),
+        HEAT(5),
+        START(10),
+        MIX(10),
+        POWER(60),
+        LOSS(15),
+        ECONOMY(30),
+        STOP(0);
 
-        private final String ru, en;
         public final int seconds;
-        Task(String ru, String en, int seconds) {
-            this.ru = ru;
-            this.en = en;
+
+        Task(int seconds) {
             this.seconds = seconds;
         }
 
-        public String title(boolean russian) {
-            return russian ? ru : en;
+        public String titleKey() {
+            return "task." + name().toLowerCase(Locale.ROOT);
         }
 
-        public String rules(boolean russian) {
-            if (this == MIX)
-                return russian
-                        ? "Меняйте капсулы D и T. Секции и сети фиксированы"
-                        : "Swap D and T capsules only. Fixed sections and utilities";
-            if (this == START)
-                return russian
-                        ? "Ручной пуск. Сети, секции и капсулы фиксированы"
-                        : "Manual start. Fixed utilities, sections and fuel";
-            return russian ? "Не менять сети, секции и капсулы" : "Keep utilities, sections and capsules fixed";
+        public String rulesKey() {
+            return switch (this) {
+                case MIX -> "rules.mix";
+                case START -> "rules.start";
+                default -> "rules.fixed";
+            };
         }
 
         public List<Criterion> criteria() {

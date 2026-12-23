@@ -43,11 +43,11 @@ public final class StfrSteamParticle extends Particle {
                     continue;
                 BlockPos outlet = hub.offset(side, 2);
                 Vec3d outward = new Vec3d(side.getDirectionVec());
-                Vec3d tangent = outward.crossProduct(new Vec3d(axis.getDirectionVec()));
+                Vec3d axial = new Vec3d(axis.getDirectionVec());
+                Vec3d tangent = outward.crossProduct(axial);
                 int count = age < 10 ? 2 : age < 65 || age % 2 == 0 ? 1 : 0;
                 for (int i = 0; i < count; i++) {
-                    double spread = .24 * Math.sin(age * 2.4 + port + i * 3);
-                    Vec3d direction = outward.add(tangent.scale(spread)).normalize();
+                    Vec3d direction = StfrSteamJets.ventDirection(outward, axial, tangent, world.rand);
                     mc.effectRenderer.addEffect(new StfrSteamParticle(world, outlet, -1, direction));
                 }
             }

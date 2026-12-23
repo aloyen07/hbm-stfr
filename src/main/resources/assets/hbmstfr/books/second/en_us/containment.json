@@ -1,0 +1,32 @@
+{
+  "mssr": {
+    "title": "Pressure and MSSR",
+    "intro": "Pressure P loads the shield. Core rotation offsets part of that load.",
+    "note": "M is MSSR. Each 2,500 RPM adds one step. Brackets with a plus replace negative values with zero.",
+    "task": "At P = 3,600,000 raise speed from 100 to 150 thousand RPM. Pressure load drops from 20 to zero."
+  },
+  "rigidity": {
+    "title": "Field rigidity",
+    "intro": "Lower pressure is not always better. Below one million, rigidity starts adding stress.",
+    "note": "Each full thousand below the threshold adds one point. Round down.",
+    "task": "Drag down to P = 900,000. Rigidity alone reaches 100%. MSSR cannot reduce it."
+  },
+  "spin_load": {
+    "title": "Cost of spin",
+    "intro": "Rotation itself loads the shield. Direction does not affect stress.",
+    "note": "Every 4,000 RPM adds a point. Above 160,000 RPM each extra 200 RPM adds another point.",
+    "task": "Compare 160 and 172 thousand RPM. Extra spin can cost more than the MSSR benefit."
+  },
+  "total_load": {
+    "title": "Stability map",
+    "intro": "Speed runs horizontally, pressure vertically. Colour shows the sum of three loads.",
+    "note": "Warnings start at 85%. Overload begins at 100%. Colour describes stress alone.",
+    "task": "Normal shutdown requires stress at or below 20% and at least 60% shield. Check all six sections too."
+  },
+  "shield_gain": {
+    "title": "Shield reserve",
+    "intro": "Stress S and shield integrity H are different. Recovery is possible below 100% stress.",
+    "note": "Per tick with S below 100%, working sections and electrode coverage c > 0. At 75% losses equal recovery.",
+    "task": "Forecast for 60 s at fixed load. Overload stops recovery. Lower stress on the map."
+  }
+}

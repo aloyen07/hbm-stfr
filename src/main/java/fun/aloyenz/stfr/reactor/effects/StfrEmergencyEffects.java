@@ -58,12 +58,10 @@ public final class StfrEmergencyEffects {
         }
         if (state == STABILIZER_LOSS) {
             if (tick <= 5 && recovery == 0)
-                r.emergency().broadcast(w, "", "Monitoring Error! CODE: x" + (1_000_000 + w.rand.nextInt(9_000_000)),
-                        5);
+                r.emergency().broadcast(w, "message.hbmstfr.scene.monitoring_error", 5,
+                        "x" + (1_000_000 + w.rand.nextInt(9_000_000)));
             if (tick == 280 && recovery == 0) {
-                r.emergency().broadcast(w, "stfr.stab_loss.restab_options",
-                        "Primary Shield Stabilization Lost! Stabilizers Are Now Operating" + " In Contingency Mode.",
-                        1);
+                r.emergency().broadcast(w, "message.hbmstfr.scene.stfr.stab_loss.restab_options", 1);
                 w.playSound(null, r.center, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.MASTER, 5, .5F);
             }
         }
@@ -84,8 +82,8 @@ public final class StfrEmergencyEffects {
                             tick >= 3124 ? EnumParticleTypes.LAVA : EnumParticleTypes.FLAME, tick >= 3124 ? 2 : 10, .7,
                             .03);
             if (tick >= 3700 && w.rand.nextDouble() < .1)
-                r.emergency().broadcast(w, "", "Monitoring Error! CODE: x" + (1_000_000 + w.rand.nextInt(9_000_000)),
-                        5);
+                r.emergency().broadcast(w, "message.hbmstfr.scene.monitoring_error", 5,
+                        "x" + (1_000_000 + w.rand.nextInt(9_000_000)));
         }
         if (state == SHUTDOWN_FAILURE && ((tick >= 300 && recovery <= 695) || (recovery >= 695 && recovery <= 990)))
             StfrFailureEffects.compatParticles(w, r.center, 2, recovery >= 695 ? 10 : 3, recovery >= 695 ? 0 : 1, 0);

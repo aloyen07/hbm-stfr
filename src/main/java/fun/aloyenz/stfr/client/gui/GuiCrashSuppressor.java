@@ -47,7 +47,8 @@ public final class GuiCrashSuppressor extends GuiScreen {
 
     public void drawScreen(int x, int y, float partial) {
         drawDefaultBackground();
-        drawCenteredString(fontRenderer, "Crash Suppressor", width / 2, height / 2 - 88, 0x66FFFF);
+        drawCenteredString(fontRenderer, I18n.format("gui.hbmstfr.suppressor.title"), width / 2, height / 2 - 88,
+                0x66FFFF);
         drawCenteredString(fontRenderer, I18n.format("gui.hbmstfr.suppressor.coupled"), width / 2, height / 2 + 90,
                 0xBBBBBB);
         super.drawScreen(x, y, partial);

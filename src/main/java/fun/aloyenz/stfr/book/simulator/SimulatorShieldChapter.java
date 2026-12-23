@@ -34,32 +34,31 @@ final class SimulatorShieldChapter {
         if (containment == null)
             containment = new ContainmentLesson(page);
         var lab = containment;
-        var spread = lab.text(page, screen.ru);
-        screen.mid(screen.tr("§lУдержание плазмы", "§lPlasma confinement"), 23, 21, 192, INK);
+        var spread = lab.text(page, screen.lessons);
+        screen.mid(screen.tr("lplasma_confinement"), 23, 21, 192, INK);
         screen.box(23, 35, 192, 1, LINE);
         screen.label("0" + (page + 1) + "   /   " + spread.title(), 25, 42, 188, GOLD);
         screen.lines(spread.intro(), 25, 58, 188, 4, INK);
         screen.formula(spread.equation(), 99);
-        screen.lines(spread.notation(), 25, 136, 188, 4, DIM);
+        screen.lines(spread.note(), 25, 136, 188, 4, DIM);
         screen.lines(spread.task(), 25, 181, 188, 4, CYAN);
         screen.button("<", 23, 229, 24, false, () -> turnShield(-1));
         screen.mid((page + 1) + " / 5", 49, 231, 46, INK);
         screen.button(">", 97, 229, 24, false, () -> turnShield(1));
-        screen.button(screen.tr("Оглавление", "Contents"), 124, 229, 91, false, () -> screen.panel.screen = 1);
+        screen.button(screen.tr("contents"), 124, 229, 91, false, () -> screen.panel.screen = 1);
         String source = lab.tick < 0
-                ? screen.tr("Пример", "Example")
-                : screen.tr("Снимок  ", "Snapshot  ") + num(lab.tick / 20D) + " s";
+                ? screen.tr("example")
+                : (screen.tr("shieldchapter.snapshot") + "  ") + num(lab.tick / 20D) + " " + screen.tr("s");
         screen.mid((pointEdited ? "* " : "") + source, 248, 21, 192, CYAN);
         screen.box(248, 35, 192, 1, LINE);
         boolean overloadExample = page == 4 && lab.load().total() < 100;
-        screen.button(overloadExample ? screen.tr("Перегрузка", "Overload") : screen.tr("Пример", "Example"), 248, 40,
-                76, lab.tick < 0, () -> {
-                    pointEdited = false;
-                    lab.example(page == 4 && !overloadExample ? 3 : page);
-                });
-        screen.button(screen.tr("Снимок ядра", "Core snapshot"), 327, 40, 113, lab.tick >= 0, () -> {
+        screen.button(overloadExample ? screen.tr("overload") : screen.tr("example"), 248, 40, 76, lab.tick < 0, () -> {
+            pointEdited = false;
+            lab.example(page == 4 && !overloadExample ? 3 : page);
+        });
+        screen.button(screen.tr("core_snapshot"), 327, 40, 113, lab.tick >= 0, () -> {
             if (screen.values.get("CORE") == 0) {
-                screen.message(screen.tr("Сначала запустите реактор", "Start the reactor first"));
+                screen.message(screen.tr("start_the_reactor_first"));
                 return;
             }
             lab.snapshot(screen.sim.state, page);
@@ -69,9 +68,9 @@ final class SimulatorShieldChapter {
             shieldForecast(lab);
         else
             stabilityMap(lab);
-        screen.button(screen.tr("К пульту", "Station"), 248, 229, 89, false, () -> screen.go(screen.panel.page));
-        screen.button(screen.sim.paused ? screen.tr("Продолжить", "Resume") : screen.tr("Пауза", "Pause"), 340, 229,
-                100, !screen.sim.paused, screen::toggle);
+        screen.button(screen.tr("station"), 248, 229, 89, false, () -> screen.go(screen.panel.page));
+        screen.button(screen.sim.paused ? screen.tr("resume") : screen.tr("pause"), 340, 229, 100, !screen.sim.paused,
+                screen::toggle);
     }
 
     private void stabilityMap(ContainmentLesson lab) {
@@ -141,7 +140,7 @@ final class SimulatorShieldChapter {
                     lab.fit(screen.panel.shieldPage);
                     pointEdited = true;
                 }));
-        String[] names = screen.words("Давление|Жёсткость|Вращение", "Pressure|Rigidity|Spin");
+        String[] names = screen.words("list.pressure_spin", 3);
         double[] amounts = {load.pressure(), load.rigidity(), load.spin()};
         for (int i = 0; i < 3; i++) {
             int a = 248 + 65 * i;
@@ -183,12 +182,9 @@ final class SimulatorShieldChapter {
             int i = screen.mx - 278;
             screen.tip = num(i * .4) + " s   /   " + num(points[i]) + "%";
         }
-        String result = points[150] < 1
-                ? screen.tr("Потеря щита", "Shield loss")
-                : "60 s    H = " + num(points[150]) + "%";
+        String result = points[150] < 1 ? screen.tr("shield_loss") : "60 s    H = " + num(points[150]) + "%";
         screen.mid(result, 248, 140, 192, points[150] < 60 ? RED : INK);
-        screen.mid(screen.tr("Электроды", "Electrodes") + "   " + Math.round(lab.coverage * 100) + "%", 248, 155, 192,
-                DIM);
+        screen.mid(screen.tr("electrodes") + "   " + Math.round(lab.coverage * 100) + "%", 248, 155, 192, DIM);
         screen.box(254, 170, 180, 3, LINE);
         int span = (int) Math.round(lab.coverage * 180);
         screen.box(254, 170, span, 3, CYAN);
@@ -204,12 +200,11 @@ final class SimulatorShieldChapter {
                     lab.shield = v;
                     pointEdited = true;
                 }));
-        screen.button(screen.tr("Секции ", "Sections ") + lab.working, 338, 184, 102, false,
+        screen.button((screen.tr("shieldchapter.sections") + " ") + lab.working, 338, 184, 102, false,
                 () -> screen.number("m", lab.working, 6, v -> {
                     lab.working = (int) v;
                     pointEdited = true;
                 }));
-        screen.button(screen.tr("Изменить нагрузку на карте", "Edit stress on the map"), 248, 206, 192, false,
-                () -> turnShield(-1));
+        screen.button(screen.tr("edit_stress_on_the_map"), 248, 206, 192, false, () -> turnShield(-1));
     }
 }

@@ -12,110 +12,16 @@ import fun.aloyenz.stfr.reactor.simulation.StfrCoreSimulation;
 
 final class ExperimentLesson {
 
-    static final Page[] RU = {new Page("Закон действующих масс",
-            "Для D–T скорость зависит от количества обоих веществ. Удвоим сразу оба при той же температуре.", "masslaw",
-            "N* — опорное количество. Степени p задаёт рецепт. В k собраны общие множители. У D–D свой закон.",
-            "Сравните выход D–T за тик с золотой прямой. По оси X — заполнение смеси 1:1. Найдите половину загрузки."),
-            new Page("Стехиометрия и пропорции",
-                    "Для одной реакции D–T нужны по одной части D и T. Избыток одного вещества не заменит другое.",
-                    "ratio",
-                    "ν — расход на реакцию. Золотая линия — предел по запасу,"
-                            + " бирюзовая — выход за тик. За 100% взяты 1:1 и θ = 0,6.",
-                    "Найдите максимум, меняя долю D. Сдвиньте температуру. Меняется ли предел по запасу?"),
-            new Page("Конкурирующие реакции",
-                    "Дейтерий нужен сразу нескольким реакциям. Каждая получает лишь часть общего запаса.", "shared",
-                    "ξ — число реакций. Движок сначала обслуживает высокий "
-                            + "приоритет. При равном делит дефицит между заявками.",
-                    "Половина смеси — D. Заменяйте T на He³ во второй "
-                            + "половине. Сравните D–T и D–He³ при разных температурах."),
-            new Page("Продукты реакции",
-                    "Гелий-4 остаётся после горения. Если при том же объёме "
-                            + "смеси его доля растёт, топлива становится меньше.",
-                    "ash",
-                    "x — доля He⁴. Остаток делят D и T поровну. Бирюзовая "
-                            + "линия — мощность смеси, золотая — чистого топлива.",
-                    "Замените четверть смеси гелием. Какая доля мощности "
-                            + "осталась? Это пробы состава без подачи и отвода."),
-            new Page("Конструктор смесей",
-                    "Сравните две смеси равного размера. Выберите A или "
-                            + "B. Нажимайте на символы и задавайте вес каждой части.",
-                    "blend",
-                    "Доли нормируются автоматически. X — температура в долях опорной. A — бирюзовая, B — золотая.",
-                    "Сравните мощность реакций, расход всех реагентов и тепло "
-                            + "ядра с корпусом до отбора. Нулевые веса дают пустую пробу."),
-            new Page("Обратная связь",
-                    "Корпус нагрелся. Если усилить циркуляцию, отвод тепла вырастет. Что будет при обратной команде?",
-                    "feedback",
-                    "e — ошибка температуры корпуса в °C. K задаёт изменение "
-                            + "потока в процентных пунктах на градус. Поток ограничен.",
-                    "X — ошибка, Y — её изменение за тик. Смените знак K. "
-                            + "Где система возвращается к нулю? Золотая линия — ноль."),
-            new Page("Рабочие точки",
-                    "В рабочей точке приток равен отводу. Проверим, вернётся "
-                            + "ли корпус к этой температуре после скачка на 15 °C.",
-                    "fixedpoint",
-                    "T* — исходная температура. Приток фиксируем по отводу в этой точке. Сравним +K и −K без задержки.",
-                    "Проследите ошибку за 9 с. Рост означает уход от точки."
-                            + " Насыщение насоса может остановить рост вдали от неё."),
-            new Page("Запаздывание",
-                    "Датчик передаёт старое значение ошибки. Когда "
-                            + "температура уже упала, насос ещё может работать на полную.",
-                    "lag",
-                    "d — задержка в тиках. До первого замера поток исходный."
-                            + " Учебный регулятор меняет поток сразу в пределах 0–100%.",
-                    "Сравните отклик с задержкой и без неё после скачка на 15 "
-                            + "°C. Увеличивайте задержку до первого перехода через ноль."),
-            new Page("Колебания и настройка",
-                    "Слишком сильная коррекция по старому замеру может раскачать температуру вокруг цели.", "swing",
-                    "A — наибольшая ошибка по модулю за последние 30 с опыта."
-                            + " Золотая линия — цель. Начальное отклонение +15 °C.",
-                    "Подберите K и задержку для малого A. Проверьте затухание."
-                            + " Опыт описывает только корпус при постоянном притоке.")};
-    static final Page[] EN = {
-            new Page("Mass action", "D–T depends on both amounts. Increase both together at constant temperature.",
-                    "masslaw",
-                    "N* is a reference amount. Orders p come from the recipe."
-                            + " k includes common factors. D–D uses a separate law.",
-                    "Compare D–T extent per tick with the linear gold reference at half loading. D:T is 1:1."),
-            new Page("Stoichiometry", "Each D–T event needs one part of each fuel. Excess D cannot replace T.", "ratio",
-                    "ν is the cost per event. Gold shows the stock limit."
-                            + " Teal is tick yield relative to 1:1 at θ = 0.6.",
-                    "Find the best D fraction. Does the stock limit change with temperature?"),
-            new Page("Competing reactions", "Several reactions draw from the same deuterium inventory.", "shared",
-                    "ξ counts events. Higher priorities go first. Requests at equal priority share shortages.",
-                    "Half is D. Replace T with He-3 in the other half."
-                            + " Compare both channels at different temperatures."),
-            new Page("Reaction products", "As helium-4 builds up, less room remains for fuel at fixed total amount.",
-                    "ash", "x is the He-4 share. D and T split the rest equally. Gold is the clean reference.",
-                    "Replace a quarter with helium. How much power remains? Each trial excludes feed and exhaust."),
-            new Page("Mixture builder",
-                    "Compare equal totals. Select A or B. Click symbols to cycle substances and drag their weights.",
-                    "blend", "Weights are normalized. X is temperature relative to nominal. Teal is A, gold is B.",
-                    "Compare gross power, total reactant use and core plus casing "
-                            + "heat before extraction. Zero weights give an empty trial."),
-            new Page("Feedback", "Higher circulation can counter a temperature rise. What if the command is reversed?",
-                    "feedback",
-                    "e is casing temperature error in °C. K changes flow "
-                            + "in percentage points per degree. Flow is bounded.",
-                    "X is error, Y its change per tick. Reverse K. Which errors shrink? Gold marks zero."),
-            new Page("Operating points", "Input matches removal at equilibrium. Apply a 15 °C disturbance.",
-                    "fixedpoint",
-                    "T* is initial casing temperature. Hold input at initial removal. Compare +K and −K without delay.",
-                    "Track error over 9 s. Growing error means departure. "
-                            + "Pump saturation can stop growth away from the target."),
-            new Page("Control delay", "Old readings can keep the pump running at full flow after temperature falls.",
-                    "lag",
-                    "d is delay in ticks. Initial flow holds until the first reading."
-                            + " This teaching controller sets flow immediately within 0–100%.",
-                    "Compare delayed and instant responses to a 15 °C step. Increase delay until error crosses zero."),
-            new Page("Oscillations", "Overcorrecting old measurements can sustain oscillation around the target.",
-                    "swing",
-                    "A is peak absolute error in the final 30 s. Gold marks the target. Initial error is +15 °C.",
-                    "Tune K and delay for low A. Check for decay. This "
-                            + "trial isolates the casing at constant heat input.")};
+    private static final String[] EQUATIONS = {"masslaw", "ratio", "shared", "ash", "blend", "feedback", "fixedpoint",
+            "lag", "swing"};
+
     final BalanceExperiment data;
     final MixtureProbe mix;
     final FeedbackTrial trial;
+    static SimulatorLessons.Page text(SimulatorLessons lessons, int index) {
+        return lessons.page(EQUATIONS[index]);
+    }
+
     final String[][] ids = {{"deuterium", "tritium", "helium3"}, {"deuterium", "helium3", "tritium"}};
     final int[][] weights = {{50, 50, 0}, {50, 50, 0}};
     final List<String> fuels = new ArrayList<>();

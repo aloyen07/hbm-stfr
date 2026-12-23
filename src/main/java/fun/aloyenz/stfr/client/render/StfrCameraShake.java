@@ -102,6 +102,8 @@ final class StfrCameraShake {
                 double phase = StfrRotorVibration.phase(speed, time);
                 if (s.runState == StfrReactor.RunState.TURBINE_OVERHEAT.getId()) {
                     double tick = s.ticks + Math.max(0, time - s.time);
+                    if (StfrTurbineOverheat.nominal(tick))
+                        continue;
                     vibration = .3 * vibration
                             + StfrTurbineOverheat.backgroundVibration(tick) * Math.max(0, 1 - distance / 100);
                     phase = time * 3.4;

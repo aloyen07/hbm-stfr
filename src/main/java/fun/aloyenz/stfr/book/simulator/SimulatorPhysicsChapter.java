@@ -38,36 +38,34 @@ final class SimulatorPhysicsChapter {
 
     void draw() {
         PhysicsLesson lab = lesson();
-        var spread = lab.spread(screen.ru);
-        screen.mid("§l" + (lab.spin
-                ? screen.tr("Вращение ядра", "Core rotation")
-                : screen.tr("Термоядерная реакция", "Fusion reaction")), 23, 21, 192, INK);
+        var spread = lab.spread(screen.lessons);
+        screen.mid("§l" + (lab.spin ? screen.tr("core_rotation") : screen.tr("fusion_reaction")), 23, 21, 192, INK);
         screen.box(23, 35, 192, 1, LINE);
         screen.label("0" + (lab.page + 1) + "   /   " + spread.title(), 25, 42, 188, GOLD);
         screen.lines(spread.intro(), 25, 58, 188, 4, INK);
         screen.formula(spread.equation(), 99);
-        screen.lines(spread.notation(), 25, 139, 188, 4, DIM);
+        screen.lines(spread.note(), 25, 139, 188, 4, DIM);
         screen.lines(spread.task(), 25, 182, 188, 4, CYAN);
         screen.button("<", 23, 229, 24, false, () -> turnPhysics(-1));
         screen.mid((lab.page + 1) + " / 4", 49, 231, 46, INK);
         screen.button(">", 97, 229, 24, false, () -> turnPhysics(1));
-        screen.button(screen.tr("Оглавление", "Contents"), 124, 229, 91, false, () -> screen.panel.screen = 1);
-        String sample = lab.spin ? screen.tr("Разгон с нуля", "From rest") : (lab.source == 0 ? "D–D" : "D–T");
+        screen.button(screen.tr("contents"), 124, 229, 91, false, () -> screen.panel.screen = 1);
+        String sample = lab.spin ? screen.tr("from_rest") : (lab.source == 0 ? "D–D" : "D–T");
         screen.mid(lab.source == 2
-                ? screen.tr("Снимок", "Snapshot") + "   /   " + num(lab.data.tick / 20D) + " s"
+                ? screen.tr("physicschapter.snapshot") + "   /   " + num(lab.data.tick / 20D) + " " + screen.tr("s")
                 : sample, 248, 21, 192, CYAN);
         screen.box(248, 35, 192, 1, LINE);
         if (lab.spin)
-            screen.button(screen.tr("Пример", "Example"), 248, 41, 85, lab.source == 0,
+            screen.button(screen.tr("example"), 248, 41, 85, lab.source == 0,
                     () -> lab.load(PhysicsExperiment.example(false), 0));
         else {
             screen.button("D–D", 248, 41, 41, lab.source == 0, () -> lab.load(PhysicsExperiment.example(false), 0));
             screen.button("D–T", 292, 41, 41, lab.source == 1, () -> lab.load(PhysicsExperiment.example(true), 1));
         }
-        screen.button(screen.tr("Снимок ядра", "Core snapshot"), 336, 41, 104, lab.source == 2, () -> {
+        screen.button(screen.tr("core_snapshot"), 336, 41, 104, lab.source == 2, () -> {
             var sampleData = screen.sim.state.physicsSnapshot();
             if (sampleData.empty())
-                screen.message(screen.tr("Сначала запустите реактор", "Start the reactor first"));
+                screen.message(screen.tr("start_the_reactor_first"));
             else
                 lab.load(sampleData, 2);
         });
@@ -84,10 +82,10 @@ final class SimulatorPhysicsChapter {
                 default -> "RPM";
             };
             control = switch (lab.page) {
-                case 0 -> screen.tr("Секции", "Sections") + "  m = " + lab.workers;
+                case 0 -> screen.tr("sections") + "  m = " + lab.workers;
                 case 1 -> "|v| = " + num(lab.speed) + " RPM";
-                case 2 -> screen.tr("Смещение", "Offset") + "  b = " + lab.drive;
-                default -> screen.tr("Давление корпуса", "Case pressure") + "  Pc = " + num(lab.pressure) + " kPa";
+                case 2 -> screen.tr("offset") + "  b = " + lab.drive;
+                default -> screen.tr("case_pressure") + "  Pc = " + num(lab.pressure) + " kPa";
             };
             readout = switch (lab.page) {
                 case 0 -> "Δv = " + num(lab.current() / 1000) + " RPM/t";
@@ -106,13 +104,13 @@ final class SimulatorPhysicsChapter {
             };
             control = lab.page == 1
                     ? "θ = " + num(lab.theta)
-                    : screen.tr("Подавление", "Suppression") + "  S = " + lab.suppression + "%";
+                    : screen.tr("suppression") + "  S = " + lab.suppression + "%";
             var burn = lab.burn();
             readout = switch (lab.page) {
                 case 0 -> "T = " + num(lab.theta * StfrCoreSimulation.CORE_TEMP_NOMINAL) + " kC";
                 case 1 -> "m = " + lab.workers + "     f = " + num(burn.control());
                 case 2 -> "D  " + num(burn.deuterium()) + "     T  " + num(burn.tritium()) + " μ/t";
-                default -> screen.tr("В ядро до отбора", "Core before extraction") + "   " + num(burn.heat()) + " U/t";
+                default -> screen.tr("core_before_extraction") + "   " + num(burn.heat()) + " U/t";
             };
         }
         screen.mid(vertical + "   " + num(lab.current()), 295, 61, 98, CYAN);
@@ -129,10 +127,10 @@ final class SimulatorPhysicsChapter {
         screen.hit(248, 191, 192, 15, () -> {
             screen.input.startDrag(() -> lab.setControl((screen.mx - 254) / 180D));
         });
-        screen.mid(screen.tr("Тяните точку графика или ползунок", "Drag the point or the slider"), 248, 211, 192, DIM);
-        screen.button(screen.tr("К пульту", "Station"), 248, 229, 89, false, () -> screen.go(screen.panel.page));
-        screen.button(screen.sim.paused ? screen.tr("Продолжить", "Resume") : screen.tr("Пауза", "Pause"), 340, 229,
-                100, !screen.sim.paused, screen::toggle);
+        screen.mid(screen.tr("drag_the_point_or_the_slider"), 248, 211, 192, DIM);
+        screen.button(screen.tr("station"), 248, 229, 89, false, () -> screen.go(screen.panel.page));
+        screen.button(screen.sim.paused ? screen.tr("resume") : screen.tr("pause"), 340, 229, 100, !screen.sim.paused,
+                screen::toggle);
     }
 
     private void physicsGraph(PhysicsLesson lab) {

@@ -15,8 +15,7 @@ public final class StfrEmergencyTimeline {
     private StfrEmergencyTimeline() {
     }
 
-    public record Event(StfrReactor.RunState state, boolean recoveryClock, int tick, String voice, String text,
-            int level) {
+    public record Event(StfrReactor.RunState state, boolean recoveryClock, int tick, String voice, int level) {
 
         public String translationKey() {
             return voice.isEmpty()

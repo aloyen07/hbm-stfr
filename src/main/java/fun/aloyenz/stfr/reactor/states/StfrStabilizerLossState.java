@@ -18,7 +18,7 @@ final class StfrStabilizerLossState {
 
     static void enter(StfrEmergencyController c, World w) {
         c.music(w, "music.hacknet_labyrinths_ogre_snidelywhiplash", 10, 1);
-        c.broadcast(w, "", "Complete Stabilization Loss Detected! Preparing Contingency Protocols.", 5);
+        c.broadcast(w, "message.hbmstfr.scene.stabilization_lost", 5);
         StfrAdvancements.grant(w, c.r.center, "stabilizer_loss");
     }
 
@@ -34,7 +34,7 @@ final class StfrStabilizerLossState {
             c.plasma(w, tick);
         }
         if (c.recovery >= 420) {
-            c.broadcast(w, "", "Reactor Shield Has Been Successfully Preserved.", 1);
+            c.broadcast(w, "message.hbmstfr.scene.shield_preserved", 1);
             c.r.failure().fadeShake(w, 120, 200);
             c.finish(w, "restabilization");
         } else if (tick >= 4000) {

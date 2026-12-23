@@ -21,8 +21,7 @@ final class StfrOverloadState {
         c.r.core().eventShield(0);
         c.r.core().overloadSpin();
         c.music(w, w.rand.nextInt(100) == 0 ? "music.hacknet_ost_paki_trak" : "music.hacknet_ost_panic_track", 16, 1);
-        c.broadcast(w, "stfr.overload.start",
-                "Failure Of Primary Outer Core Shield Detected! REACTOR CORE IS NOW IN AN OVERLOAD" + " STATE!", 3);
+        c.broadcast(w, "message.hbmstfr.scene.stfr.overload.start", 3);
         c.burst(w);
 
         c.repeated(w, "charge_up.heavy_startup", 10, 5, 1.5F);
@@ -43,10 +42,7 @@ final class StfrOverloadState {
             c.plasma(w, tick);
         if (c.r.core().mssr() <= 0) {
             if (!c.internalWarning) {
-                c.broadcast(w, "stfr.overload.int_shield_crit",
-                        "Primary Internal Shield (Beta) Intensity Compromised! Total Core"
-                                + " Containment Failure Imminent.",
-                        4);
+                c.broadcast(w, "message.hbmstfr.scene.stfr.overload.int_shield_crit", 4);
                 c.internalWarning = true;
             }
             if (w.rand.nextDouble() < .003) {

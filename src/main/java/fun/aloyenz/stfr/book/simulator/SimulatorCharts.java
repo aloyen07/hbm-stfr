@@ -26,16 +26,11 @@ final class SimulatorCharts {
             default -> "GEN ENERGY RESERVE RXHE HEATIN HEATOUT PRODUCTS";
         };
         String[] names = switch (screen.panel.page) {
-            case 2 -> screen.words("Температура|Давление|Вращение|Мощность|Скорость реакции|Топливо|Гелий",
-                    "Temperature|Pressure|Rotation|Power|Rate|Fuel|Helium");
-            case 3 -> screen.words("Щит|Нагрузка щита|Давление|Вращение|Жёсткость|MSSR|Заряд",
-                    "Shield|Shield stress|Pressure|Spin|Rigidity|MSSR|Charge");
-            case 5 -> screen.words("Температура|Давление|Гелий|Топливо|Теплопередача|Охлаждение|Радиация",
-                    "Temperature|Pressure|Helium|Fuel|Heat transfer|Cooling|Radiation");
-            case 6 -> screen.words("Вода|Пар|Пар за тик|Холодный|Горячий|Циркуляция|Проходимость",
-                    "Water|Steam|Steam per tick|Cold|Hot|Flow|Passability");
-            default -> screen.words("Выработка HE/t|Буфер HE|Резерв HE|Мощность|Приток тепла|Отвод тепла|Продукты mB",
-                    "Generation HE/t|Buffer HE|Reserve HE|Power|Heat in|Heat out|Products mB");
+            case 2 -> screen.words("list.temperature_helium", 7);
+            case 3 -> screen.words("list.shield_charge", 7);
+            case 5 -> screen.words("list.temperature_radiation", 7);
+            case 6 -> screen.words("list.water_passability", 7);
+            default -> screen.words("list.generation_he_t_products_mb", 7);
         };
         String[] tokens = keys.split(" ");
         for (int i = 0; i < 7; i++) {
@@ -96,7 +91,7 @@ final class SimulatorCharts {
             var point = screen.sim.samples.floorEntry(start + span * (screen.mx - x) / Math.max(1, w - 1));
             if (point != null) {
                 screen.box(screen.mx, y + 11, 1, h - 11, INK);
-                screen.tip = num(point.getKey() / 20D) + " s";
+                screen.tip = num(point.getKey() / 20D) + " " + screen.tr("s");
                 for (String key : keys)
                     screen.tip += "   " + key + " " + num(sampleValue(point.getValue(), key));
                 screen.hit(x, y, w, h, () -> screen.sim.seek(point.getKey()));

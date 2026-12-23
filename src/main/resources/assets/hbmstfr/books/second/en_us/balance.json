@@ -1,0 +1,62 @@
+{
+  "conduct": {
+    "title": "Core to casing",
+    "intro": "Heat flows while the core is hotter. Rotation and casing pressure speed up transfer.",
+    "note": "K is fixed at constant temperatures. v is core RPM, Pc is casing pressure. Available heat caps transfer.",
+    "task": "Raise Pc with the slider. Compare H at the same RPM. Heat is shown on the HTR scale."
+  },
+  "inertia": {
+    "title": "Thermal inertia",
+    "intro": "Excess heat accumulates. Even a small imbalance changes the casing temperature over time.",
+    "note": "I and O are constant input and output on the TIN and TOUT scale. One second is 20 ticks.",
+    "task": "Match the flows. A shallow slope means slow heating or cooling. A horizontal line means balance."
+  },
+  "boil": {
+    "title": "Water and steam",
+    "intro": "Boiling removes heat. The recipe converts a units of water to b units of steam.",
+    "note": "N counts complete batches per tick. Heat, sections, water and steam space all limit it.",
+    "task": "Restrict steam removal. Boiling slows even with plenty of water. One tick with no carry."
+  },
+  "secondary": {
+    "title": "Secondary loop",
+    "intro": "The second loop removes heat after water. Each mB of coolant carries a heat quantity q.",
+    "note": "V is volume per tick. Flow depends on temperature, circulation and openness. Divide by 10 for COOL.",
+    "task": "Switch fluids at the same temperature. Compare removal and flow. A new loop starts open."
+  },
+  "equilibrium": {
+    "title": "Equilibrium",
+    "intro": "Teal shows removal by both loops. Gold shows the chosen heat input.",
+    "note": "When input is higher the casing heats up. Past the crossing removal may exceed input and cool it down.",
+    "task": "T* is the first temperature with enough cooling. Change input to find the threshold. Whole batches count."
+  },
+  "ceiling": {
+    "title": "Cooling limit",
+    "intro": "At 1,000 °C, estimate the constant heat input that the supplied loops can sustain.",
+    "note": "Both loops depend on working sections. The result is in heat balance units per tick.",
+    "task": "Remove two sections. Compare capacity with input I. A negative margin means insufficient cooling."
+  },
+  "routing": {
+    "title": "Energy routing",
+    "intro": "Reactions release Q. Some heats the core and casing. Neutrons and radiation carry energy away.",
+    "note": "Direct collection uses core and casing heat before extraction. The plot covers one tick of the mixture.",
+    "task": "Compare A with gross Q at different temperatures. T* is the D–D reference temperature."
+  },
+  "direct": {
+    "title": "Direct generation",
+    "intro": "Electrodes collect part of the available energy. Greater coverage c increases potential output.",
+    "note": "η is efficiency, k converts to HE. Output is capped by power and buffer space. Fractions are discarded.",
+    "task": "Halve coverage at fixed reaction output. External steam turbines are excluded."
+  },
+  "pump": {
+    "title": "Internal demand",
+    "intro": "The pump draws power even with a cool casing. Its cost grows with the square of circulation f.",
+    "note": "Heating adds to demand if enabled and needed. This probe assumes sufficient power.",
+    "task": "At 50% flow the pump needs a quarter of full power. Startup separately needs 1 million HE per tick."
+  },
+  "net": {
+    "title": "Net output",
+    "intro": "Subtract loop demand from direct generation. Below zero the reactor needs external power.",
+    "note": "G is generation. W covers pumping and heating. Efficiency uses reaction energy Q in HE. Undefined if Q is zero.",
+    "task": "Find where output changes sign. Reduce pump flow and compare net efficiency."
+  }
+}

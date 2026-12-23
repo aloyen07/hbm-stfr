@@ -44,10 +44,10 @@ final class SimulatorPanelEditor {
                             return;
                         }
                     }
-                screen.message(screen.tr("Нет места", "No room"));
+                screen.message(screen.tr("no_room"));
             });
-            screen.button("Aa", 269, 42, 22, false, () -> screen.input(screen.tr("Название", "Title"),
-                    screen.page().title, t -> screen.page().title = t));
+            screen.button("Aa", 269, 42, 22, false,
+                    () -> screen.input(screen.tr("title"), screen.page().title, t -> screen.page().title = t));
             screen.button("x2", 293, 42, 22, false, () -> addPage(screen.page().copy()));
             screen.button("<", 317, 42, 18, false, () -> movePage(-1));
             screen.button(">", 337, 42, 18, false, () -> movePage(1));
@@ -56,22 +56,20 @@ final class SimulatorPanelEditor {
                 screen.openDrawer(5);
             });
             screen.button("+P", 380, 42, 25, false,
-                    () -> addPage(new Page("Panel " + (screen.panel.pages.size() + 1))));
-            screen.button("×", 407, 42, 33, false,
-                    () -> screen.input(screen.tr("Удалить страницу? Введите OK", "Delete page? Type OK"), "", t -> {
-                        if (t.equalsIgnoreCase("OK")) {
-                            screen.panel.pages.remove(screen.page());
-                            screen.go(0);
-                        }
-                    }));
+                    () -> addPage(new Page(screen.tr("panel_number", screen.panel.pages.size() + 1))));
+            screen.button("×", 407, 42, 33, false, () -> screen.input(screen.tr("delete_page_type_ok"), "", t -> {
+                if (t.equalsIgnoreCase("OK")) {
+                    screen.panel.pages.remove(screen.page());
+                    screen.go(0);
+                }
+            }));
             for (int i = 0; i < 4; i++)
                 for (int j = 0; j < 7; j++)
                     screen.box(248 + i * 48, 60 + j * 23, 46, 21, 0xff1d3342);
         } else
-            screen.mid(screen.tr("Пользовательская панель", "Custom panel"), 248, 44, 192, DIM);
+            screen.mid(screen.tr("custom_panel"), 248, 44, 192, DIM);
         if (screen.page().items.isEmpty())
-            screen.mid(screen.tr("+ прибор    /    $ переменные", "+ instrument    /    $ variables"), 248, 125, 192,
-                    DIM);
+            screen.mid(screen.tr("instrument_variables"), 248, 125, 192, DIM);
         for (Widget b : screen.page().items)
             widget(b);
     }
@@ -100,7 +98,8 @@ final class SimulatorPanelEditor {
                 text.append(switch (key) {
                     case "STATE" -> screen.s.phase.name();
                     case "SFLUID" -> screen.s.coolant;
-                    case "KEY", "BRK", "CORE" -> screen.values.get(key) > 0 ? "ON" : "OFF";
+                    case "KEY", "BRK", "CORE" ->
+                        screen.values.get(key) > 0 ? screen.tr("enabled") : screen.tr("disabled");
                     default -> num(screen.values.getOrDefault(key, Double.NaN));
                 });
             }
@@ -139,7 +138,7 @@ final class SimulatorPanelEditor {
                             screen.hold(() -> screen.controls.set(index,
                                     screen.s.controls[index] + (key.endsWith("_UP") ? 1 : -1)));
                         else
-                            screen.message(screen.tr("Неизвестный сигнал", "Unknown command"));
+                            screen.message(screen.tr("unknown_command"));
                     } else {
                         screen.controls.command(key);
                         if (screen.practice.dialog == null && b.kind == Kind.BUTTON && !key.equals("SSTB"))
@@ -196,10 +195,8 @@ final class SimulatorPanelEditor {
 
     void configure() {
         Widget b = screen.selected;
-        screen.label(screen.tr("Настройка прибора", "Instrument settings"), 251, 44, 164, CYAN);
-        String[] kinds = screen.words(
-                "Число|Шкала|График|Диаграмма|Лампа|Текст|Монитор|Кнопка|Переключатель|Ползунок|Линия",
-                "Value|Bar|Graph|Pie|Lamp|Text|Monitor|Button|Switch|Slider|Line");
+        screen.label(screen.tr("instrument_settings"), 251, 44, 164, CYAN);
+        String[] kinds = screen.words("list.value_line", 11);
         screen.button("<   " + kinds[b.kind.ordinal()] + "   >", 251, 60, 186, true, () -> {
             b.kind = Kind.values()[Math.floorMod(b.kind.ordinal() + (screen.click == 1 ? -1 : 1),
                     Kind.values().length)];
@@ -213,27 +210,22 @@ final class SimulatorPanelEditor {
             b.max = b.kind == Kind.GRAPH ? 0 : 100;
             b.h = Math.min(7 - b.y, b.kind == Kind.GRAPH || b.kind == Kind.PIE ? 3 : b.kind == Kind.MONITOR ? 2 : 1);
         });
-        screen.button(b.label.isEmpty() ? screen.tr("Подпись", "Label") : b.label, 251, 77, 186, false,
+        screen.button(b.label.isEmpty() ? screen.tr("label") : b.label, 251, 77, 186, false,
                 () -> screen.input("Aa", b.label, t -> b.label = t));
-        screen.button(b.source, 251, 94, 153, false, () -> screen
-                .input(screen.tr("Источник или формула", "Source or formula"), b.source, t -> b.source = t));
+        screen.button(b.source, 251, 94, 153, false,
+                () -> screen.input(screen.tr("source_or_formula"), b.source, t -> b.source = t));
         screen.button("$", 407, 94, 30, true, () -> screen.openDrawer(5));
         screen.button("MAX " + num(b.max), 251, 111, 91, false,
                 () -> screen.number("MAX", (long) b.max, Long.MAX_VALUE, n -> b.max = n));
-        screen.button(b.seconds + " s", 346, 111, 91, false,
+        screen.button(b.seconds + " " + screen.tr("s"), 346, 111, 91, false,
                 () -> screen.number("s", b.seconds, 120, n -> b.seconds = (int) Math.max(1, n)));
         for (int i = 0; i < COLORS.length; i++) {
             int n = i;
             screen.box(251 + i * 31, 129, 29, b.color == i ? 11 : 7, COLORS[i]);
             screen.hit(251 + i * 31, 129, 29, 12, () -> b.color = n);
         }
-        screen.lines(screen.tr(
-                "График: CTEMP;RXHE. MAX 0 для автошкалы. Монитор: &a$STATE|$RPM."
-                        + " Лампа: SHIELD<70. Перетаскивайте за угол для изменения размера.",
-                "Graph: CTEMP;RXHE. MAX 0 for auto. Monitor: &a$STATE|"
-                        + "$RPM. Lamp: SHIELD<70. Drag the corner to resize."),
-                251, 147, 185, 6, DIM);
-        screen.button(screen.tr("Удалить", "Delete"), 251, 218, 87, false, () -> {
+        screen.lines(screen.tr("graph_ctemp_rxhe_max_0_for_auto"), 251, 147, 185, 6, DIM);
+        screen.button(screen.tr("delete"), 251, 218, 87, false, () -> {
             screen.page().items.remove(b);
             screen.selected = null;
             screen.openDrawer(0);
@@ -242,7 +234,7 @@ final class SimulatorPanelEditor {
     }
 
     void dictionary() {
-        screen.button(screen.search.isEmpty() ? screen.tr("Поиск", "Search") : screen.search, 250, 42, 106, false,
+        screen.button(screen.search.isEmpty() ? screen.tr("search") : screen.search, 250, 42, 106, false,
                 () -> screen.input("$", screen.search, t -> {
                     screen.search = t;
                     screen.offset = 0;
@@ -271,20 +263,19 @@ final class SimulatorPanelEditor {
     }
 
     private void variable(String name, String formula) {
-        screen.input(screen.tr("Имя=формула   /   пустая формула удаляет", "Name=formula   /   empty formula deletes"),
-                name + "=" + formula, t -> {
-                    String[] parts = t.toUpperCase(Locale.ROOT).split("=", 2);
-                    String key = parts[0].trim();
-                    if (parts.length != 2 || !key.matches("[A-Z][A-Z0-9_]*")
-                            || screen.values.containsKey(key) && !screen.panel.variables.containsKey(key))
-                        throw new IllegalArgumentException();
-                    if (parts[1].trim().isEmpty())
-                        screen.panel.variables.remove(key);
-                    else {
-                        if (!Double.isFinite(screen.panel.eval(parts[1], screen.values)))
-                            throw new IllegalArgumentException();
-                        screen.panel.variables.put(key, parts[1]);
-                    }
-                });
+        screen.input(screen.tr("name_formula_empty_formula_deletes"), name + "=" + formula, t -> {
+            String[] parts = t.toUpperCase(Locale.ROOT).split("=", 2);
+            String key = parts[0].trim();
+            if (parts.length != 2 || !key.matches("[A-Z][A-Z0-9_]*")
+                    || screen.values.containsKey(key) && !screen.panel.variables.containsKey(key))
+                throw new IllegalArgumentException();
+            if (parts[1].trim().isEmpty())
+                screen.panel.variables.remove(key);
+            else {
+                if (!Double.isFinite(screen.panel.eval(parts[1], screen.values)))
+                    throw new IllegalArgumentException();
+                screen.panel.variables.put(key, parts[1]);
+            }
+        });
     }
 }

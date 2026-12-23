@@ -74,10 +74,7 @@ final class StfrEmergencyRecovery {
                 c.stage = 5;
                 c.recovery = 0;
                 c.recovering = true;
-                c.broadcast(w, "stfr.manual_restab.confirm",
-                        "Fusion Reactor Restabilization Confirmed. Commencing A Reactor Power Surge"
-                                + " For Auxiliary Field Compression...",
-                        1);
+                c.broadcast(w, "message.hbmstfr.scene.stfr.manual_restab.confirm", 1);
                 c.music(w, "music.restabilization_music", 15, 1);
                 break;
             case SHUTDOWN_FAILURE :
@@ -85,8 +82,7 @@ final class StfrEmergencyRecovery {
                     return false;
                 c.recovery = 0;
                 c.recovering = true;
-                c.broadcast(w, "stfr.shut_fail.restab_start", "Shutdown Failure Restabilization Sequence Initialized!",
-                        1);
+                c.broadcast(w, "message.hbmstfr.scene.stfr.shut_fail.restab_start", 1);
                 c.music(w, "music.joel_nielsen_blast_pit_3", 10, 1);
                 for (float pitch : new float[]{.6F, .64F, 0})
                     c.sound(w, "alarms.beep2", 1, pitch);

@@ -6,126 +6,8 @@ import fun.aloyenz.stfr.reactor.simulation.StfrCoreSimulation;
 /** Thermal and electrical plots share axis, sampling and snapshot controls. */
 final class BalanceLesson {
 
-    record Page(String name, String intro, String equation, String note, String task) {
-
-    }
-    private static final Page[] RU = {new Page("Из ядра в корпус",
-            "Тепло переходит в корпус, пока ядро горячее. Вращение и давление в корпусе ускоряют передачу.", "conduct",
-            "При фиксированных температурах K постоянна. v — обороты "
-                    + "ядра, Pc — давление корпуса. Запас тепла ограничен.",
-            "Увеличьте Pc ползунком. Сравните поток H при одинаковых оборотах. Здесь H измеряется по шкале HTR."),
-            new Page("Тепловая инерция",
-                    "Корпус накапливает избыток тепла. Даже небольшой "
-                            + "перевес притока со временем заметно меняет температуру.",
-                    "inertia",
-                    "I и O — приток и отвод по шкале TIN и TOUT. За "
-                            + "секунду проходит 20 тиков. Оба потока здесь постоянны.",
-                    "Уравняйте потоки. Пологая линия означает медленный "
-                            + "нагрев или остывание. Горизонтальная — баланс."),
-            new Page("Вода и пар",
-                    "После закипания вода уносит тепло. Рецепт превращает порцию воды a в порцию пара b.", "boil",
-                    "N — число полных порций за тик. Его ограничивают "
-                            + "нагрев, секции, подача воды и свободное место для пара.",
-                    "Уменьшите отвод пара. Даже с полной подачей воды "
-                            + "кипение замедлится. Расчёт за один тик без остатка."),
-            new Page("Вторичный контур",
-                    "После воды тепло снимает второй контур. Каждый mB теплоносителя уносит свою порцию тепла q.",
-                    "secondary",
-                    "V — объём за тик. Расход зависит от температуры, "
-                            + "циркуляции и проходимости. Деление на 10 даёт шкалу COOL.",
-                    "Смените жидкость при той же температуре. Сравните "
-                            + "отвод и расход. Для новой жидкости контур открыт."),
-            new Page("Тепловое равновесие",
-                    "Бирюзовая линия показывает отвод обоими контурами. Золотая — заданный приток тепла.",
-                    "equilibrium",
-                    "Где приток выше, корпус греется. После пересечения "
-                            + "отвод может превысить приток, и корпус остынет.",
-                    "T* — первый порог, где отвода хватает. Измените "
-                            + "приток и найдите границу. Учитываются полные порции."),
-            new Page("Предел охлаждения",
-                    "При 1 000 °C оценим, какой постоянный приток способны принять контуры при заданной подаче.",
-                    "ceiling",
-                    "Оба контура зависят от числа рабочих секций. Результат дан в единицах теплового баланса за тик.",
-                    "Уберите две секции. Сравните предел с притоком I."
-                            + " Отрицательный запас означает дефицит охлаждения."),
-            new Page("Распределение энергии",
-                    "Реакция выделяет энергию Q. Часть попадает в ядро и корпус, часть уносят нейтроны и излучение.",
-                    "routing",
-                    "Для прямого сбора доступны доли ядра и корпуса до "
-                            + "электрического отбора. График показывает один тик смеси.",
-                    "Сравните сумму A с полной энергией Q при разных температурах. T* — опорная температура D–D."),
-            new Page("Прямая генерация",
-                    "Электроды снимают часть доступной энергии. Увеличение покрытия c повышает возможную выработку.",
-                    "direct",
-                    "η — эффективность, k — перевод в HE. Выработка ограничена "
-                            + "мощностью и местом в буфере. Дробная часть отбрасывается.",
-                    "Уменьшите покрытие вдвое при той же реакции. Внешние паровые турбины в этот расчёт не входят."),
-            new Page("Собственные нужды",
-                    "Насос расходует энергию даже при слабом нагреве "
-                            + "корпуса. Его расход растёт как квадрат циркуляции f.",
-                    "pump",
-                    "К насосу добавляется обогрев, если он включён и "
-                            + "нужен. Показана потребность при достаточном питании.",
-                    "Снизьте f до 50%. Насос потребует четверть мощности."
-                            + " Отдельно при пуске требуется 1 млн HE за тик."),
-            new Page("Полезная мощность",
-                    "Из прямой генерации вычтем затраты контура. Ниже нуля установке нужно внешнее питание.", "net",
-                    "G — генерация, W — насос и обогрев. КПД считаем от энергии "
-                            + "реакций Q в пересчёте на HE. При Q = 0 он не определён.",
-                    "Найдите покрытие, при котором выход меняет знак."
-                            + " Попробуйте снизить расход насоса и сравните КПД.")};
-    private static final Page[] EN = {new Page("Core to casing",
-            "Heat flows while the core is hotter. Rotation and casing pressure speed up transfer.", "conduct",
-            "K is fixed at constant temperatures. v is core RPM, Pc is casing pressure. Available heat caps transfer.",
-            "Raise Pc with the slider. Compare H at the same RPM. Heat is shown on the HTR scale."),
-            new Page("Thermal inertia",
-                    "Excess heat accumulates. Even a small imbalance changes the casing temperature over time.",
-                    "inertia",
-                    "I and O are constant input and output on the TIN and TOUT scale. One second is 20 ticks.",
-                    "Match the flows. A shallow slope means slow heating or cooling. A horizontal line means balance."),
-            new Page("Water and steam",
-                    "Boiling removes heat. The recipe converts a units of water to b units of steam.", "boil",
-                    "N counts complete batches per tick. Heat, sections, water and steam space all limit it.",
-                    "Restrict steam removal. Boiling slows even with plenty of water. One tick with no carry."),
-            new Page("Secondary loop",
-                    "The second loop removes heat after water. Each mB of coolant carries a heat quantity q.",
-                    "secondary",
-                    "V is volume per tick. Flow depends on temperature,"
-                            + " circulation and openness. Divide by 10 for COOL.",
-                    "Switch fluids at the same temperature. Compare removal and flow. A new loop starts open."),
-            new Page("Equilibrium", "Teal shows removal by both loops. Gold shows the chosen heat input.",
-                    "equilibrium",
-                    "When input is higher the casing heats up. Past the "
-                            + "crossing removal may exceed input and cool it down.",
-                    "T* is the first temperature with enough cooling. "
-                            + "Change input to find the threshold. Whole batches count."),
-            new Page("Cooling limit",
-                    "At 1,000 °C, estimate the constant heat input that the supplied loops can sustain.", "ceiling",
-                    "Both loops depend on working sections. The result is in heat balance units per tick.",
-                    "Remove two sections. Compare capacity with input "
-                            + "I. A negative margin means insufficient cooling."),
-            new Page("Energy routing",
-                    "Reactions release Q. Some heats the core and casing. Neutrons and radiation carry energy away.",
-                    "routing",
-                    "Direct collection uses core and casing heat before "
-                            + "extraction. The plot covers one tick of the mixture.",
-                    "Compare A with gross Q at different temperatures. T* is the D–D reference temperature."),
-            new Page("Direct generation",
-                    "Electrodes collect part of the available energy. Greater coverage c increases potential output.",
-                    "direct",
-                    "η is efficiency, k converts to HE. Output is capped "
-                            + "by power and buffer space. Fractions are discarded.",
-                    "Halve coverage at fixed reaction output. External steam turbines are excluded."),
-            new Page("Internal demand",
-                    "The pump draws power even with a cool casing. Its cost grows with the square of circulation f.",
-                    "pump", "Heating adds to demand if enabled and needed. This probe assumes sufficient power.",
-                    "At 50% flow the pump needs a quarter of full power."
-                            + " Startup separately needs 1 million HE per tick."),
-            new Page("Net output",
-                    "Subtract loop demand from direct generation. Below zero the reactor needs external power.", "net",
-                    "G is generation. W covers pumping and heating. Efficiency "
-                            + "uses reaction energy Q in HE. Undefined if Q is zero.",
-                    "Find where output changes sign. Reduce pump flow and compare net efficiency.")};
+    private static final String[] EQUATIONS = {"conduct", "inertia", "boil", "secondary", "equilibrium", "ceiling",
+            "routing", "direct", "pump", "net"};
 
     record Point(double first, double second, double a, double b) {
 
@@ -153,12 +35,12 @@ final class BalanceLesson {
         return page - (energy ? 6 : 0);
     }
 
-    Page text(boolean ru) {
-        return text(ru, index());
+    SimulatorLessons.Page text(SimulatorLessons lessons) {
+        return text(lessons, index());
     }
 
-    Page text(boolean ru, int index) {
-        return (ru ? RU : EN)[index + (energy ? 6 : 0)];
+    SimulatorLessons.Page text(SimulatorLessons lessons, int index) {
+        return lessons.page(EQUATIONS[index + (energy ? 6 : 0)]);
     }
 
     void load(BalanceExperiment source, int index) {

@@ -13,6 +13,7 @@ import fun.aloyenz.funbook.ReadingState;
 import fun.aloyenz.funbook.StructureView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiMainMenu;
+import net.minecraft.client.resources.I18n;
 import net.minecraft.client.resources.Language;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -81,9 +82,7 @@ public final class OperatorBook {
     }
 
     private static String language() {
-        return Minecraft.getMinecraft().getLanguageManager().getCurrentLanguage().getLanguageCode().startsWith("ru")
-                ? "ru"
-                : "en";
+        return I18n.format("book.hbmstfr.first.language");
     }
 
     public static BookScreen open() {

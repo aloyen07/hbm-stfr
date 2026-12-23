@@ -1,0 +1,50 @@
+{
+  "rate": {
+    "title": "Temperature and rate",
+    "intro": "Reaction rate depends on temperature. Too much heat can slow fusion down.",
+    "note": "D–D peaks at θ = 1. Add the reaction counts ξ of all channels j over one tick to get R.",
+    "task": "Find the peak. Compare D–D and D–T with the same total amount of material."
+  },
+  "suppression": {
+    "title": "Suppression",
+    "intro": "A higher suppression S reduces the fraction f available to controlled reactions.",
+    "note": "m counts working sections, up to four. The brackets round down to an integer.",
+    "task": "Set S to 100. With m = 4 controlled fusion stops."
+  },
+  "consumption": {
+    "title": "Fuel consumption",
+    "intro": "D–T consumes one unit each of deuterium and tritium. D–D can also occur in the mixture.",
+    "note": "Coefficient a is the amount of substance i used per unit of reaction j. Sum over a tick.",
+    "task": "Choose D–T. Compare D and T consumption at different temperatures."
+  },
+  "release": {
+    "title": "Energy release",
+    "intro": "Two reactions at the same rate can release different amounts of energy.",
+    "note": "q is energy per reaction. Q is the gross energy per tick before heat routing and losses.",
+    "task": "Compare D–D and D–T peaks. Electrical output also depends on the fraction that can be collected."
+  },
+  "torque": {
+    "title": "Offset and drive",
+    "intro": "Offset b sets the strength and direction of the drive. The sign of speed shows direction.",
+    "note": "m counts working sections, up to four. A changes rotation r per tick. The panel shows v in RPM.",
+    "task": "Reverse b. Reduce m and compare the drive before drag is applied."
+  },
+  "drag": {
+    "title": "Drag",
+    "intro": "A faster core experiences stronger drag. Casing pressure matters too.",
+    "note": "At |v| of 3,000 RPM and above, drag L includes casing pressure Pc. Below that speed the rule changes.",
+    "task": "Keep speed at 100,000 RPM. Increase Pc and observe the loss per tick."
+  },
+  "spin": {
+    "title": "Speed over time",
+    "intro": "Each tick adds drive to the rotation. Drag acts against motion.",
+    "note": "sgn gives the direction of spin. Above 3,000 RPM use this equation. Near zero, drag changes in steps.",
+    "task": "Take a snapshot and reverse the offset. Find the change of direction. Pc stays constant."
+  },
+  "balance": {
+    "title": "Steady speed",
+    "intro": "When drive balances drag, speed stops changing.",
+    "note": "Valid for |v*| of at least 3,000 RPM. Speed has the same sign as the offset.",
+    "task": "Compare speed after 600 s at fixed Pc with the limit v*. A dash means the formula is out of range."
+  }
+}

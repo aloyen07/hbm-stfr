@@ -20,6 +20,7 @@ import fun.aloyenz.stfr.block.logic.BlockLogicMainframe;
 import fun.aloyenz.stfr.logic.StfrLogicNetwork;
 import fun.aloyenz.stfr.logic.StfrMainframePower;
 import fun.aloyenz.stfr.logic.monitor.StfrMonitorDisplay;
+import fun.aloyenz.stfr.logic.monitor.StfrMonitorLayouts;
 import fun.aloyenz.stfr.logic.monitor.StfrMonitorText;
 import fun.aloyenz.stfr.logic.signal.StfrSignal;
 import fun.aloyenz.stfr.logic.signal.StfrSignalRepeater;
@@ -289,9 +290,10 @@ public final class TileEntityLogicDevice extends TileEntity
     public boolean setMonitorText(String[] lines) {
         if (kind() != BlockLogicDevice.Kind.MONITOR || lines == null || lines.length != 4)
             return false;
-        for (String line : lines)
-            if (!StfrMonitorText.valid(line))
-                return false;
+        if (!StfrMonitorLayouts.builtIn(lines))
+            for (String line : lines)
+                if (!StfrMonitorText.valid(line))
+                    return false;
         System.arraycopy(lines, 0, templateLines, 0, 4);
         markDirty();
         world.notifyBlockUpdate(pos, world.getBlockState(pos), world.getBlockState(pos), 2);

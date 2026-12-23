@@ -62,8 +62,8 @@ final class SimulatorFuelPanel {
         boolean past = screen.sim.cursor < screen.sim.end;
         screen.label(screen.phase(), 23, 22, 121, screen.s.phase == ACCIDENT ? RED : CYAN);
         if (screen.over(186, 20, 29, 13))
-            screen.tip = screen.tr("Сигнализация", "Alarms");
-        screen.button(new String[]{screen.tr("Срез", "Cut"), "1/2", "3"}[screen.camera.cut()], 146, 20, 37,
+            screen.tip = screen.tr("alarms");
+        screen.button(new String[]{screen.tr("cut"), "1/2", "3"}[screen.camera.cut()], 146, 20, 37,
                 screen.camera.cut() != 0, () -> screen.camera.nextCut());
         screen.button(screen.panel.mute ? "---" : "♪", 186, 20, 29, !screen.panel.mute, () -> {
             screen.panel.mute = !screen.panel.mute;
@@ -98,7 +98,7 @@ final class SimulatorFuelPanel {
             fuelTarget(true);
         if (past) {
             screen.box(23, 38, 192, 135, 0x552861bc);
-            screen.mid(screen.tr("ИСТОРИЯ  −", "HISTORY  −") + num((screen.sim.end - screen.s.ticks) / 20D) + " s", 23,
+            screen.mid(screen.tr("history") + num((screen.sim.end - screen.s.ticks) / 20D) + " " + screen.tr("s"), 23,
                     42, 192, INK);
         }
         if (!screen.s.alerts.isEmpty() && screen.s.phase != ACCIDENT) {
@@ -121,7 +121,7 @@ final class SimulatorFuelPanel {
                 screen.go(4);
             });
         }
-        screen.label(num(screen.sim.cursor / 20D) + " s", 23, 194, 61, DIM);
+        screen.label(num(screen.sim.cursor / 20D) + " " + screen.tr("s"), 23, 194, 61, DIM);
         screen.box(86, 197, 129, 3, LINE);
         int px = 86 + (int) ((screen.sim.cursor - screen.sim.first()) * 128
                 / Math.max(1, screen.sim.end - screen.sim.first()));
@@ -141,7 +141,7 @@ final class SimulatorFuelPanel {
         screen.button("+", 168, 207, 21, false,
                 () -> screen.panel.speed = Math.min(SPEED.length - 1, screen.panel.speed + 1));
         screen.button(">|", 192, 207, 23, false, () -> screen.sim.seek(screen.sim.end));
-        String[] tabs = screen.words("F  Топливо|Контуры|Архив", "F  Fuel|Circuits|Files");
+        String[] tabs = screen.words("list.f_fuel_files", 3);
         for (int i = 0; i < 3; i++) {
             int n = i + 1;
             screen.button(tabs[i], 23 + i * 65, 229, 62, screen.drawer == n,
@@ -150,8 +150,8 @@ final class SimulatorFuelPanel {
     }
 
     void fuels() {
-        screen.button(screen.search.isEmpty() ? screen.tr("Поиск", "Search") : screen.search, 250, 42, 87, false,
-                () -> screen.input(screen.tr("Поиск", "Search"), screen.search, t -> {
+        screen.button(screen.search.isEmpty() ? screen.tr("search") : screen.search, 250, 42, 87, false,
+                () -> screen.input(screen.tr("search"), screen.search, t -> {
                     screen.search = t;
                     screen.offset = 0;
                     screen.detail = null;
@@ -160,8 +160,7 @@ final class SimulatorFuelPanel {
                 () -> screen.number("mB", screen.qty, 100000, v -> screen.qty = (int) v));
         if (screen.detail != null) {
             screen.mid(Appendices.name(screen.detail), 252, 66, 182, screen.detail.color | 0xff000000);
-            String[] tags = screen.words("Масса|Теплоёмкость|Давление|Излучение|Проницаемость|Отвод",
-                    "Mass|Heat capacity|Pressure|Radiation|Permeability|Venting");
+            String[] tags = screen.words("list.mass_venting", 6);
             double[] nums = {screen.detail.massPerMu, screen.detail.heatCapacityPerMu, screen.detail.pressureWeight,
                     screen.detail.radiativeLossWeight, screen.detail.permeabilityFactor, screen.detail.ventFactor};
             for (int i = 0; i < tags.length; i++)
@@ -194,30 +193,22 @@ final class SimulatorFuelPanel {
                 });
             });
         }
-        screen.mid(screen.tr("Тяните к секции   /   ПКМ  свойства", "Drag to section   /   RMB  properties"), 250, 212,
-                188, DIM);
+        screen.mid(screen.tr("drag_to_section_rmb_properties"), 250, 212, 188, DIM);
         screen.navigation.pager(list.size(), 10, 226);
     }
 
     void circuits() {
-        String[] tags = screen.words(
-                "Запас HE|Ввод HE/t|Вода mB/t|Отвод пара|Подача холодного|"
-                        + "Отвод горячего|Отвод продуктов|Вывод HE/t|Электроды %",
-                "Stored HE|Input HE/t|Water mB/t|Steam drain|Cold "
-                        + "feed|Hot drain|Products drain|Output HE/t|Electrodes %");
-        String[] toggles = screen.words("Ток|Вода|Пар|Топливо", "Power|Water|Steam|Fuel");
-        screen.label(screen.tr("Без ограничений", "Unlimited"), 252, 44, 162, CYAN);
+        String[] tags = screen.words("list.stored_he_electrodes", 9);
+        String[] toggles = screen.words("list.power_fuel", 4);
+        screen.label(screen.tr("unlimited"), 252, 44, 162, CYAN);
         for (int i = 0; i < 4; i++) {
             int n = i;
             screen.button(toggles[i], 250 + i * 47, 58, 45, screen.s.infinite[i], () -> {
                 if (screen.editable())
-                    screen.practice.guarded(
-                            screen.tr("Нельзя менять лимит ресурса «", "Cannot change the resource limit for “")
-                                    + toggles[n] + screen.tr("».", "”."),
-                            () -> {
-                                screen.s.infinite[n] = !screen.s.infinite[n];
-                                screen.sim.changed(toggles[n] + " " + screen.s.infinite[n]);
-                            });
+                    screen.practice.guarded(screen.tr("cannot_change_limit", toggles[n]), () -> {
+                        screen.s.infinite[n] = !screen.s.infinite[n];
+                        screen.sim.changed(toggles[n] + " " + screen.s.infinite[n]);
+                    });
             });
         }
         for (int i = 0; i < tags.length; i++) {
@@ -226,25 +217,23 @@ final class SimulatorFuelPanel {
             screen.button("" + screen.s.supply[i], 358, y, 79, false, () -> screen.number(tags[n], screen.s.supply[n],
                     n == 8 ? 100 : n == 0 ? Long.MAX_VALUE : Integer.MAX_VALUE, v -> {
                         if (screen.editable())
-                            screen.practice.guarded(screen.tr("Нельзя менять параметр «", "Cannot change “") + tags[n]
-                                    + screen.tr("».", "”."), () -> {
-                                        screen.s.supply[n] = v;
-                                        screen.sim.changed(tags[n] + " " + v);
-                                    });
+                            screen.practice.guarded(screen.tr("cannot_change", tags[n]), () -> {
+                                screen.s.supply[n] = v;
+                                screen.sim.changed(tags[n] + " " + v);
+                            });
                     }));
         }
-        screen.button(screen.tr("Контур   ", "Coolant   ") + screen.s.coolant + "   >", 251, 215, 186, false, () -> {
+        screen.button((screen.tr("coolant") + "   ") + screen.s.coolant + "   >", 251, 215, 186, false, () -> {
             if (!screen.editable())
                 return;
             List<String> names = new ArrayList<>();
             for (var c : StfrCoolingConfig.catalog())
                 names.add(c.fluid());
             names.add("OFF");
-            screen.practice.guarded(
-                    screen.tr("Нельзя менять теплоноситель контура.", "Changing the coolant is prohibited."), () -> {
-                        screen.s.changeCoolant(names.get((names.indexOf(screen.s.coolant) + 1) % names.size()));
-                        screen.sim.changed(screen.s.coolant);
-                    });
+            screen.practice.guarded(screen.tr("changing_the_coolant_is_prohibited"), () -> {
+                screen.s.changeCoolant(names.get((names.indexOf(screen.s.coolant) + 1) % names.size()));
+                screen.sim.changed(screen.s.coolant);
+            });
         });
     }
 
@@ -254,12 +243,11 @@ final class SimulatorFuelPanel {
         String violation = null;
         if (screen.sim.attempt != null && !screen.sim.attempt.task.allowsCapsuleChange(id)) {
             if (screen.sim.attempt.task == Task.MIX)
-                violation = screen.tr("Разрешены только дейтерий и тритий.", "Only deuterium and tritium are allowed.");
+                violation = screen.tr("only_deuterium_and_tritium_are_allowed");
             else
                 violation = id.isEmpty()
-                        ? screen.tr("Нельзя извлекать капсулы.", "Removing capsules is prohibited.")
-                        : screen.tr("Нельзя устанавливать или заменять капсулы.",
-                                "Installing or replacing capsules is prohibited.");
+                        ? screen.tr("removing_capsules_is_prohibited")
+                        : screen.tr("installing_or_replacing_capsules_is_prohibited");
         }
         screen.practice.guarded(violation, () -> {
             screen.side = slot;

@@ -23,7 +23,7 @@ final class StfrReignitionState {
                 w.setBlockState(c.worldPos(lens.getKey()), lens.getValue(), 3);
         c.stopMusic(w);
         c.sound(w, "music.hacknet_music_end", 8, 1);
-        c.broadcast(w, "stfr.reaction_loss.restab_start", "Fusion Reactor Re-Ignition Protocol Initiated!", 1);
+        c.broadcast(w, "message.hbmstfr.scene.stfr.reaction_loss.restab_start", 1);
     }
 
     static void tick(StfrEmergencyController c, World w, int tick) {
@@ -38,7 +38,7 @@ final class StfrReignitionState {
             c.r.core().restabilize();
         }
         if (tick >= 1000) {
-            c.broadcast(w, "stfr.reaction_loss.restab_complete", "Fusion Reactor Re-Ignition Protocol Completed!", 1);
+            c.broadcast(w, "message.hbmstfr.scene.stfr.reaction_loss.restab_complete", 1);
             c.finish(w, "restabilization");
         }
     }

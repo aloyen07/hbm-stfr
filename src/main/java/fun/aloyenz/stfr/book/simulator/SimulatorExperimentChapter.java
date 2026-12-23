@@ -50,13 +50,12 @@ final class SimulatorExperimentChapter {
     void draw() {
         var lab = experiment();
         int n = lab.page;
-        var page = (screen.ru ? ExperimentLesson.RU : ExperimentLesson.EN)[n];
+        var page = ExperimentLesson.text(screen.lessons, n);
         int index = n < 5 ? n + 1 : n - 4;
-        screen.mid("§l" + (n < 5
-                ? screen.tr("Физика топливных смесей", "Fuel mixture physics")
-                : screen.tr("Динамическая устойчивость", "Dynamic stability")), 23, 21, 192, INK);
+        screen.mid("§l" + (n < 5 ? screen.tr("fuel_mixture_physics") : screen.tr("dynamic_stability")), 23, 21, 192,
+                INK);
         screen.box(23, 35, 192, 1, LINE);
-        screen.label("0" + index + "   /   " + page.name(), 25, 42, 188, GOLD);
+        screen.label("0" + index + "   /   " + page.title(), 25, 42, 188, GOLD);
         screen.lines(page.intro(), 25, 56, 188, 4, INK);
         screen.formula(page.equation(), 97);
         screen.lines(page.note(), 25, 134, 188, 4, DIM);
@@ -64,20 +63,20 @@ final class SimulatorExperimentChapter {
         screen.button("<", 23, 229, 24, false, () -> turnExperiment(-1));
         screen.mid(index + " / " + (n < 5 ? 5 : 4), 49, 231, 46, INK);
         screen.button(">", 97, 229, 24, false, () -> turnExperiment(1));
-        screen.button(screen.tr("Оглавление", "Contents"), 124, 229, 91, false, () -> screen.panel.screen = 1);
+        screen.button(screen.tr("contents"), 124, 229, 91, false, () -> screen.panel.screen = 1);
         boolean example = lab.data.tick < 0;
         screen.mid(
                 example
-                        ? screen.tr("Учебный опыт", "Experiment")
-                        : screen.tr("Снимок   /   ", "Snapshot   /   ") + num(lab.data.tick / 20D) + " s",
+                        ? screen.tr("experiment")
+                        : (screen.tr("snapshot") + "   ") + num(lab.data.tick / 20D) + " " + screen.tr("s"),
                 248, 21, 192, CYAN);
         screen.box(248, 35, 192, 1, LINE);
         for (int i = 0; i < 2; i++) {
             boolean demo = i == 0;
-            screen.button(demo ? screen.tr("Пример", "Example") : screen.tr("Снимок ядра", "Core snapshot"),
-                    demo ? 248 : 329, 40, demo ? 78 : 111, demo == example, () -> {
+            screen.button(demo ? screen.tr("example") : screen.tr("core_snapshot"), demo ? 248 : 329, 40,
+                    demo ? 78 : 111, demo == example, () -> {
                         if (!demo && screen.values.get("CORE") == 0) {
-                            screen.message(screen.tr("Сначала запустите реактор", "Start the reactor first"));
+                            screen.message(screen.tr("start_the_reactor_first"));
                             return;
                         }
                         var updated = new ExperimentLesson(screen.sim.state.balance(demo), n);
@@ -99,20 +98,20 @@ final class SimulatorExperimentChapter {
             default -> "e °C";
         };
         String second = switch (n) {
-            case 0 -> screen.tr("Прямая", "Linear");
-            case 1 -> screen.tr("Предел %", "Limit %");
+            case 0 -> screen.tr("linear");
+            case 1 -> screen.tr("limit");
             case 2 -> "D–He³";
-            case 3 -> screen.tr("Без He", "No He");
+            case 3 -> screen.tr("no_he");
             case 4 -> "B";
             case 6 -> "−K °C";
             case 7 -> "d = 0";
-            default -> screen.tr("Цель", "Target");
+            default -> screen.tr("target");
         };
         screen.label(first + "  " + num(p.first()), 249, 59, 98, CYAN);
         screen.label(second + "  " + num(p.second()), 349, 59, 91, GOLD);
         screen.balance.plot(lab.points, true, lab.marker, p.first(), -1, 0, lab::axis, i -> lab.marker = i);
         String axis = switch (n) {
-            case 0 -> screen.tr("Смесь %", "Load %");
+            case 0 -> screen.tr("load");
             case 1 -> "D %";
             case 2 -> "He³ / (He³ + T) %";
             case 3 -> "He⁴ %";
@@ -129,7 +128,7 @@ final class SimulatorExperimentChapter {
             screen.mid("N = " + num(lab.mix.total) + " μ", 248, 158, 192, DIM);
             screen.mid("θ = " + num(lab.theta), 248, 179, 192, INK);
             experimentSlider(lab, 196, lab.theta / 2.1, f -> lab.theta = 2.1 * f);
-            screen.mid(screen.tr("Тяните точку на графике", "Drag the graph marker"), 248, 212, 192, DIM);
+            screen.mid(screen.tr("drag_the_graph_marker"), 248, 212, 192, DIM);
         } else {
             screen.mid(n == 8
                     ? "A = " + num(lab.peak) + " °C"
@@ -138,19 +137,20 @@ final class SimulatorExperimentChapter {
             experimentSlider(lab, 182, n == 5 ? (lab.gain + 10) / 20 : lab.gain / 10,
                     f -> lab.gain = n == 5 ? 20 * f - 10 : 10 * f);
             if (n >= 7) {
-                screen.mid(screen.tr("Задержка  ", "Delay  ") + num(lab.delay / 20D) + " s", 248, 195, 192, INK);
+                screen.mid((screen.tr("delay") + "  ") + num(lab.delay / 20D) + " " + screen.tr("s"), 248, 195, 192,
+                        INK);
                 experimentSlider(lab, 210, lab.delay / 300D, f -> lab.delay = (int) Math.round(f * 300));
             } else
                 screen.mid("I = " + num(lab.trial.input) + "    f₀ = " + num(lab.data.flow * 100) + "%", 248, 202, 192,
                         DIM);
         }
-        screen.button(screen.tr("К пульту", "Station"), 248, 229, 89, false, () -> screen.go(screen.panel.page));
-        screen.button(screen.sim.paused ? screen.tr("Продолжить", "Resume") : screen.tr("Пауза", "Pause"), 340, 229,
-                100, !screen.sim.paused, screen::toggle);
+        screen.button(screen.tr("station"), 248, 229, 89, false, () -> screen.go(screen.panel.page));
+        screen.button(screen.sim.paused ? screen.tr("resume") : screen.tr("pause"), 340, 229, 100, !screen.sim.paused,
+                screen::toggle);
     }
 
     private void blendControls(ExperimentLesson lab) {
-        String[] names = {screen.tr("Мощность", "Power"), screen.tr("Расход", "Use"), screen.tr("Тепло", "Heat")};
+        String[] names = {screen.tr("power"), screen.tr("use"), screen.tr("heat")};
         for (int i = 0; i < 3; i++) {
             int j = i;
             screen.button(names[i], 248 + i * 65, 151, 62, i == lab.metric, () -> lab.metric = j);
@@ -161,8 +161,8 @@ final class SimulatorExperimentChapter {
             screen.button(i == 0 ? "A" : "B", 248, 168 + 18 * i, 26, i == side, () -> lab.edit = j);
         }
         if (side == 1 && lab.original) {
-            screen.mid(screen.tr("Состав из снимка", "Snapshot composition"), 277, 176, 163, GOLD);
-            screen.button(screen.tr("Заменить смесь B", "Replace mixture B"), 280, 196, 155, false, () -> {
+            screen.mid(screen.tr("snapshot_composition"), 277, 176, 163, GOLD);
+            screen.button(screen.tr("replace_mixture_b"), 280, 196, 155, false, () -> {
                 lab.original = false;
                 lab.points = null;
             });

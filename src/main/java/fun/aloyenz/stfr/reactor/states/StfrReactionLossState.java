@@ -24,7 +24,7 @@ final class StfrReactionLossState {
         c.emitterInstructionSent = false;
         c.r.mainframeSound(w, SoundEvents.BLOCK_NOTE_BELL, SoundCategory.MASTER, 5, 0);
         c.music(w, "music.hacknet_ost_malware_injection_remix", 16, 1);
-        c.broadcast(w, "stfr.reaction_loss.collapse", "FUSION REACTOR SHIELD COLLAPSE DETECTED!", 3);
+        c.broadcast(w, "message.hbmstfr.scene.stfr.reaction_loss.collapse", 3);
         StfrReactionLossEffects.transition(c, w);
         if (c.r.failure().allowsPhysical(w, StfrFailureEffects.STRUCTURE))
             for (long key : c.lenses.keySet())

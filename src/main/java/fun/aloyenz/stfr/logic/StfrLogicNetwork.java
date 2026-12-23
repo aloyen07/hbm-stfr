@@ -197,6 +197,12 @@ public final class StfrLogicNetwork {
             this.ioAvailable = ioAvailable && mainframes > 0 && reactor != null;
         }
 
+        /** A disconnected panel can report its own breakers without granting reactor I/O. */
+        public int detachedPanelBreakers(UUID expectedNetwork) {
+            return reactor == null && ports == 0 && mainframes > 0 && expectedNetwork != null
+                    && expectedNetwork.equals(networkId) ? breakers : 0;
+        }
+
         public boolean ready() {
             return ioAvailable && breakers >= 15;
         }

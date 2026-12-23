@@ -39,13 +39,11 @@ final class SimulatorBalanceChapter {
 
     void draw() {
         var lab = balanceLab();
-        var page = lab.text(screen.ru);
+        var page = lab.text(screen.lessons);
         var data = lab.data;
-        screen.mid("§l" + (lab.energy
-                ? screen.tr("Энергетический баланс", "Energy balance")
-                : screen.tr("Тепловой баланс", "Thermal balance")), 23, 21, 192, INK);
+        screen.mid("§l" + (lab.energy ? screen.tr("energy_balance") : screen.tr("thermal_balance")), 23, 21, 192, INK);
         screen.box(23, 35, 192, 1, LINE);
-        screen.label("0" + (lab.index() + 1) + "   /   " + page.name(), 25, 42, 188, GOLD);
+        screen.label("0" + (lab.index() + 1) + "   /   " + page.title(), 25, 42, 188, GOLD);
         screen.lines(page.intro(), 25, 56, 188, 4, INK);
         screen.formula(page.equation(), 97);
         screen.lines(page.note(), 25, 134, 188, 4, DIM);
@@ -53,19 +51,19 @@ final class SimulatorBalanceChapter {
         screen.button("<", 23, 229, 24, false, () -> turnBalance(-1));
         screen.mid((lab.index() + 1) + " / " + lab.count(), 49, 231, 46, INK);
         screen.button(">", 97, 229, 24, false, () -> turnBalance(1));
-        screen.button(screen.tr("Оглавление", "Contents"), 124, 229, 91, false, () -> screen.panel.screen = 1);
+        screen.button(screen.tr("contents"), 124, 229, 91, false, () -> screen.panel.screen = 1);
 
         screen.mid(
                 data.tick < 0
-                        ? screen.tr("Пример   /   D–D", "Example   /   D–D")
-                        : screen.tr("Снимок   /   ", "Snapshot   /   ") + num(data.tick / 20D) + " s",
+                        ? screen.tr("example_d_d")
+                        : (screen.tr("snapshot") + "   ") + num(data.tick / 20D) + " " + screen.tr("s"),
                 248, 21, 192, CYAN);
         screen.box(248, 35, 192, 1, LINE);
-        screen.button(screen.tr("Пример", "Example"), 248, 40, 78, data.tick < 0,
+        screen.button(screen.tr("example"), 248, 40, 78, data.tick < 0,
                 () -> lab.load(screen.sim.state.balance(true), lab.index()));
-        screen.button(screen.tr("Снимок ядра", "Core snapshot"), 329, 40, 111, data.tick >= 0, () -> {
+        screen.button(screen.tr("core_snapshot"), 329, 40, 111, data.tick >= 0, () -> {
             if (screen.values.get("CORE") == 0) {
-                screen.message(screen.tr("Сначала запустите реактор", "Start the reactor first"));
+                screen.message(screen.tr("start_the_reactor_first"));
                 return;
             }
             lab.load(screen.sim.state.balance(false), lab.index());
@@ -77,14 +75,14 @@ final class SimulatorBalanceChapter {
             case 1 -> "t (s)";
             case 2, 4 -> "T (°C)";
             case 3, 8 -> "f (%)";
-            case 5 -> screen.tr("Секции", "Sections");
+            case 5 -> screen.tr("sections");
             case 6 -> "θ";
             default -> "c (%)";
         };
         String output = switch (lab.page) {
             case 0 -> "HTR";
             case 1 -> "T (°C)";
-            case 2 -> screen.tr("Вода mB/t", "Water mB/t");
+            case 2 -> screen.tr("water_mb_t");
             case 3 -> "O₂";
             case 4, 5 -> "O";
             case 6 -> "Q (U/t)";
@@ -96,8 +94,8 @@ final class SimulatorBalanceChapter {
             case 1 -> "T₀";
             case 4, 5 -> "I";
             case 6 -> "A";
-            case 8 -> screen.tr("Обогрев", "Heating");
-            case 9 -> screen.tr("Баланс", "Break-even");
+            case 8 -> screen.tr("heating");
+            case 9 -> screen.tr("break_even");
             default -> "";
         };
         screen.label(output + "  " + num(p.first()), 250, 59, 105, CYAN);
@@ -110,18 +108,16 @@ final class SimulatorBalanceChapter {
         String result = switch (lab.page) {
             case 0 -> "ΔT = +" + num(p.a()) + " °C/t";
             case 1 -> "O = " + num(p.a()) + "     ΔT = " + num(p.b()) + " °C/t";
-            case 2 -> screen.tr("Пар  ", "Steam  ") + num(p.a()) + " mB/t    O₁ = " + num(p.b());
+            case 2 -> (screen.tr("steam") + "  ") + num(p.a()) + " mB/t    O₁ = " + num(p.b());
             case 3 -> "V = " + num(p.a()) + " mB/t    O₁ = " + num(p.b());
             case 4 -> Double.isNaN(lab.crossing)
-                    ? screen.tr("До 1 000 °C отвода не хватает", "Insufficient cooling through 1,000 °C")
+                    ? screen.tr("insufficient_cooling_through_1_000_c")
                     : "T* = " + num(lab.crossing) + " °C    I − O = " + num(p.a());
-            case 5 -> screen.tr("Запас  ", "Margin  ") + "M = " + num(p.first() - p.second());
-            case 6 -> screen.tr("Ядро ", "Core ") + num(p.a()) + screen.tr("   Корпус ", "   Casing ") + num(p.b());
-            case 7 -> data.direct
-                    ? "G (100%) = " + num(p.a()) + " HE/t"
-                    : screen.tr("Прямая генерация отключена", "Direct generation disabled");
-            case 8 -> screen.tr("Насос  ", "Pump  ") + num(p.a()) + " HE/t";
-            default -> "G = " + num(p.a()) + "     " + screen.tr("КПД ", "Net η ") + num(p.b()) + "%";
+            case 5 -> (screen.tr("margin") + "  ") + "M = " + num(p.first() - p.second());
+            case 6 -> (screen.tr("core") + " ") + num(p.a()) + ("   " + screen.tr("casing") + " ") + num(p.b());
+            case 7 -> data.direct ? "G (100%) = " + num(p.a()) + " HE/t" : screen.tr("direct_generation_disabled");
+            case 8 -> (screen.tr("pump") + "  ") + num(p.a()) + " HE/t";
+            default -> "G = " + num(p.a()) + "     " + (screen.tr("net") + " ") + num(p.b()) + "%";
         };
         screen.mid(result, 249, 152, 190,
                 lab.page == 5 && p.first() < p.second() || lab.page == 9 && p.first() < 0 ? RED : INK);
@@ -133,7 +129,7 @@ final class SimulatorBalanceChapter {
             String detail = switch (lab.page) {
                 case 0 -> "T = " + num(data.mixture.temperature) + "    Tc = " + num(data.temperature) + " °C";
                 case 2 -> data.waterStep() + " mB   →   " + data.steamStep() + " mB";
-                case 6 -> screen.tr("Прочие каналы  ", "Other channels  ") + num(p.first() - p.second()) + " U/t";
+                case 6 -> (screen.tr("other_channels") + "  ") + num(p.first() - p.second()) + " U/t";
                 default -> "η = " + num(data.efficiency * 100) + "%     k = " + num(data.hePerUnit) + " HE/U";
             };
             screen.mid(detail, 249, 168, 190, DIM);
@@ -141,10 +137,10 @@ final class SimulatorBalanceChapter {
         if (lab.hasSlider()) {
             String label = switch (lab.page) {
                 case 0 -> "Pc (kPa)";
-                case 1, 4 -> screen.tr("Приток I", "Input I");
-                case 2 -> screen.tr("Отвод пара mB/t", "Steam drain mB/t");
+                case 1, 4 -> screen.tr("input_i");
+                case 2 -> screen.tr("steam_drain_mb_t");
                 case 3, 8 -> "T (°C)";
-                default -> screen.tr("Циркуляция f (%)", "Flow f (%)");
+                default -> screen.tr("flow_f");
             };
             screen.mid(label + "   " + num(lab.setting), 248, 187, 192, INK);
             int span = (int) Math.round(180 * lab.setting / lab.limit());
@@ -159,10 +155,10 @@ final class SimulatorBalanceChapter {
                     ? "T = " + num(lab.x * StfrCoreSimulation.CORE_TEMP_NOMINAL) + " kC"
                     : "Q = " + num(data.gross()) + " U/t", 248, 191, 192, CYAN);
         }
-        screen.mid(screen.tr("Тяните точку на графике", "Drag the graph marker"), 248, 213, 192, DIM);
-        screen.button(screen.tr("К пульту", "Station"), 248, 229, 89, false, () -> screen.go(screen.panel.page));
-        screen.button(screen.sim.paused ? screen.tr("Продолжить", "Resume") : screen.tr("Пауза", "Pause"), 340, 229,
-                100, !screen.sim.paused, screen::toggle);
+        screen.mid(screen.tr("drag_the_graph_marker"), 248, 213, 192, DIM);
+        screen.button(screen.tr("station"), 248, 229, 89, false, () -> screen.go(screen.panel.page));
+        screen.button(screen.sim.paused ? screen.tr("resume") : screen.tr("pause"), 340, 229, 100, !screen.sim.paused,
+                screen::toggle);
     }
 
     private void balanceGraph(BalanceLesson lab, BalanceLesson.Point[] points) {

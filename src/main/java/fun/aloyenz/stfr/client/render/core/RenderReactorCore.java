@@ -189,10 +189,7 @@ public final class RenderReactorCore {
         if (vaporizing)
             coreRadius = StfrCoreVaporizingState.coreRadius(ticks);
         else if (overheat)
-            coreRadius = StfrTurbineOverheat.radius(sceneTick)
-                    * (sceneTick >= StfrTurbineOverheat.LIGHTNING && sceneTick < StfrTurbineOverheat.GROWTH
-                            ? 1 + .09 * Math.sin(sceneTick * .8)
-                            : 1);
+            coreRadius = StfrOverheatPulse.radius(sceneTick);
         else
             coreRadius = Math.min(coreRadius, shieldRadius - .12D);
         // The red core is solid: write its depth before translucent scan rings and

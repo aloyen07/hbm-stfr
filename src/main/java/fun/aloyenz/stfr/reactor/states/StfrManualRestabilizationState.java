@@ -27,8 +27,7 @@ final class StfrManualRestabilizationState {
                     break;
                 }
             }
-        StfrLogicNetwork.openBreakers(w, c.r);
-        c.r.setBreakersOn(false);
+        c.openRecoveryBreakers(w);
         c.music(w, "music.hacknet_ost_carpenter_brut", 16, 1);
         c.repeated(w, "music.hacknet_music_end", 3, 8, 1);
     }
@@ -49,19 +48,13 @@ final class StfrManualRestabilizationState {
         else if (c.stage == 3 && c.lensesInMode(w, false) >= 6)
             c.nextStage(w);
         if (c.stage == 5 && StfrEmergencyRules.manualRecoveryElapsed(c.recovery) >= 600) {
-            c.broadcast(w, "stfr.manual_restab.restabilize",
-                    "The Fusion Reactor Core Has Been Restabilized Successfully! Please Shut Down"
-                            + " The Fusion Reactor For Immediate Repairs.",
-                    1);
+            c.broadcast(w, "message.hbmstfr.scene.stfr.manual_restab.restabilize", 1);
             c.finish(w, "quick_thinking");
         } else if (tick >= 3710) {
             c.manualFailed = true;
             c.start(w, OVERLOAD);
             c.r.emergencyTick(90, 300);
-            c.broadcast(w, "stfr.manual_restab.fail",
-                    "Manual Reactor Restabilization Failure! Auxiliary Shield Lost. Total"
-                            + " Containment Failure Imminent!",
-                    3);
+            c.broadcast(w, "message.hbmstfr.scene.stfr.manual_restab.fail", 3);
         }
     }
 }

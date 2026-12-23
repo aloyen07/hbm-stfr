@@ -8,7 +8,7 @@ import java.util.concurrent.*;
 import net.minecraft.command.*;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.TextComponentTranslation;
 import org.apache.logging.log4j.LogManager;
 
 import fun.aloyenz.stfr.reactor.simulation.MachineProfile;
@@ -36,7 +36,7 @@ public final class StfrTraceCommand extends CommandBase {
 
     @Override
     public String getUsage(ICommandSender sender) {
-        return "/stfrtrace [ticks|stop] or /stfrtrace X Y Z <ticks|stop>";
+        return "commands.hbmstfr.trace.usage";
     }
 
     static boolean canRecord(StfrReactor r) {
@@ -56,7 +56,7 @@ public final class StfrTraceCommand extends CommandBase {
         if (args.length == 4) {
             r = manager.get(parseBlockPos(sender, args, 0, false));
             if (r == null)
-                throw new CommandException("STFR: no reactor at center. Try /stfrtrace " + action);
+                throw new CommandException("commands.hbmstfr.trace.missing", action);
         } else {
             var pos = sender.getPositionVector();
             r = manager.reactors().stream()
@@ -68,17 +68,17 @@ public final class StfrTraceCommand extends CommandBase {
                     .orElse(null);
         }
         if (stop && (r == null || r.recording == null))
-            throw new CommandException("STFR: no active recording");
+            throw new CommandException("commands.hbmstfr.trace.inactive");
         if (!stop && (r == null || !canRecord(r)))
-            throw new CommandException("STFR: requires ONLINE composite reactor without resonance");
+            throw new CommandException("commands.hbmstfr.trace.requires");
         String target = "STFR [" + r.center.getX() + " " + r.center.getY() + " " + r.center.getZ() + "]: ";
         if (stop) {
             r.recording = null;
-            sender.sendMessage(new TextComponentString(target + "stopped"));
+            sender.sendMessage(new TextComponentTranslation("commands.hbmstfr.trace.stopped", target));
             return;
         }
         if (r.recording != null)
-            throw new CommandException(target + "already recording");
+            throw new CommandException("commands.hbmstfr.trace.active", target);
         try {
             Path root = server.getFile("stfr-traces").toPath();
             Files.createDirectories(root);
@@ -86,10 +86,10 @@ public final class StfrTraceCommand extends CommandBase {
             MachineProfile.export(folder);
             Path file = folder.resolve("physics.bin");
             r.recording = new Recording(file, ticks);
-            sender.sendMessage(new TextComponentString(
-                    target + ticks + " ticks -> stfr-traces/" + folder.getFileName() + "/physics.bin"));
+            sender.sendMessage(new TextComponentTranslation("commands.hbmstfr.trace.start", target, ticks,
+                    "stfr-traces/" + folder.getFileName() + "/physics.bin"));
         } catch (IOException e) {
-            throw new CommandException("STFR: " + e.getMessage());
+            throw new CommandException("commands.hbmstfr.trace.error", e.getMessage());
         }
     }
 

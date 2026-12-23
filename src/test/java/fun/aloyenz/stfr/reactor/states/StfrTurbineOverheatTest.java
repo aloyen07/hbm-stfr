@@ -3,14 +3,46 @@ package fun.aloyenz.stfr.reactor.states;
 import static fun.aloyenz.stfr.reactor.physics.StfrTurbineOverheat.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Random;
+
+import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.Test;
 
 import fun.aloyenz.stfr.reactor.StfrReactor.RunState;
+import fun.aloyenz.stfr.reactor.effects.StfrSteamJets;
 import fun.aloyenz.stfr.reactor.timelines.StfrEmergencyTimeline;
 import fun.aloyenz.stfr.sound.StfrVoiceCatalog;
 import fun.aloyenz.stfr.structure.StfrStructureTemplate;
 
 final class StfrTurbineOverheatTest {
+
+    @Test
+    void ventAndChargeLeadIntoFalseRecovery() {
+        assertEquals(20, VENT - VENT_WARNING);
+        assertEquals(90, VENT_END - VENT);
+        assertTrue(VENT_END < ANALYSIS);
+        assertEquals(135, NOMINAL - MOTOR_CHARGE);
+        assertEquals(120, NOMINAL - ELECTRIC_CHARGE);
+        assertTrue(backgroundVibration(NOMINAL - 48) < backgroundVibration(NOMINAL - 24));
+        assertTrue(backgroundVibration(NOMINAL - 24) < backgroundVibration(NOMINAL - 1));
+        assertEquals(0, backgroundVibration(NOMINAL));
+    }
+
+    @Test
+    void steamSpreadsInBothPlanesInsideOutletCone() {
+        Random random = new Random(19);
+        Vec3d normal = new Vec3d(1, 0, 0);
+        Vec3d axis = new Vec3d(0, 1, 0);
+        Vec3d tangent = normal.crossProduct(axis);
+        int quadrants = 0;
+        for (int i = 0; i < 512; i++) {
+            Vec3d jet = StfrSteamJets.ventDirection(normal, axis, tangent, random);
+            assertEquals(1, jet.length(), 1e-6);
+            assertTrue(jet.x >= Math.cos(Math.toRadians(15)));
+            quadrants |= 1 << ((jet.y > 0 ? 1 : 0) + (jet.z > 0 ? 2 : 0));
+        }
+        assertEquals(15, quadrants);
+    }
 
     @Test
     void dischargeAndFalseRecoveryFollowMusic() {
@@ -93,7 +125,7 @@ final class StfrTurbineOverheatTest {
         for (String language : new String[]{"ru", "en"})
             assertNotNull(getClass().getResource(
                     "/assets/hbmstfr/sounds/voice/" + language + "/scene.turbine_overheat.lockout_60.ogg"));
-        for (String id : new String[]{"arc", "vent", "nominal", "relapse", "lockout_120"}) {
+        for (String id : new String[]{"arc", "vent", "analysis", "emp", "nominal", "relapse", "lockout_120"}) {
             assertTrue(StfrVoiceCatalog.contains(key + id));
             for (String language : new String[]{"ru", "en"})
                 assertNotNull(getClass().getResource(

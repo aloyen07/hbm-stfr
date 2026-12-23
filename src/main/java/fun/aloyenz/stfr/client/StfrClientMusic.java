@@ -3,7 +3,6 @@ package fun.aloyenz.stfr.client;
 import java.util.*;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.audio.*;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.*;
 import net.minecraft.util.math.BlockPos;
@@ -19,8 +18,8 @@ import fun.aloyenz.stfr.sound.StfrMusicPolicy;
 @Mod.EventBusSubscriber(modid = Tags.MODID, value = Side.CLIENT)
 public final class StfrClientMusic {
 
-    private static final Map<String, ISound> PLAYING = new HashMap<>();
-    private static final Map<String, ISound> WAITING = new LinkedHashMap<>();
+    private static final Map<String, StfrMusicPlayback> PLAYING = new HashMap<>();
+    private static final Map<String, StfrMusicPlayback> WAITING = new LinkedHashMap<>();
     private static World world;
 
     private StfrClientMusic() {
@@ -31,8 +30,8 @@ public final class StfrClientMusic {
         if (mc.world == null)
             return;
         if (world != mc.world) {
-            for (ISound old : PLAYING.values())
-                mc.getSoundHandler().stopSound(old);
+            for (StfrMusicPlayback old : PLAYING.values())
+                old.stop(mc.getSoundHandler());
             PLAYING.clear();
             WAITING.clear();
             world = mc.world;
@@ -45,27 +44,27 @@ public final class StfrClientMusic {
                 PLAYING.entrySet().removeIf(active -> {
                     if (!active.getKey().startsWith(prefix))
                         return false;
-                    mc.getSoundHandler().stopSound(active.getValue());
+                    active.getValue().stop(mc.getSoundHandler());
                     return true;
                 });
                 return;
             }
             WAITING.remove(key);
-            ISound previous = PLAYING.remove(key);
+            StfrMusicPlayback previous = PLAYING.remove(key);
             if (previous != null)
-                mc.getSoundHandler().stopSound(previous);
+                previous.stop(mc.getSoundHandler());
             return;
         }
         if (PLAYING.containsKey(key) || WAITING.containsKey(key))
             return;
-        ISound record = new StfrMusicSound(sound, pitch);
+        StfrMusicPlayback record = new StfrMusicPlayback(sound, pitch);
         String prefix = center.toLong() + ":";
         if (PLAYING.keySet().stream()
                 .anyMatch(active -> active.startsWith(prefix) && StfrMusicPolicy.blocks(sound, active)))
             WAITING.put(key, record);
         else {
             PLAYING.put(key, record);
-            mc.getSoundHandler().playSound(record);
+            record.play(mc.getSoundHandler());
             showTitle(mc, sound);
         }
     }
@@ -89,21 +88,23 @@ public final class StfrClientMusic {
             return;
         Minecraft mc = Minecraft.getMinecraft();
         if (world != mc.world) {
-            for (ISound sound : PLAYING.values())
-                mc.getSoundHandler().stopSound(sound);
+            for (StfrMusicPlayback sound : PLAYING.values())
+                sound.stop(mc.getSoundHandler());
             PLAYING.clear();
             WAITING.clear();
             world = mc.world;
         }
-        PLAYING.entrySet().removeIf(entry -> !mc.getSoundHandler().isSoundPlaying(entry.getValue()));
-        Iterator<Map.Entry<String, ISound>> queued = WAITING.entrySet().iterator();
+        if (mc.isGamePaused())
+            return;
+        PLAYING.entrySet().removeIf(entry -> !entry.getValue().keepPlaying(mc, entry.getKey()));
+        Iterator<Map.Entry<String, StfrMusicPlayback>> queued = WAITING.entrySet().iterator();
         while (queued.hasNext()) {
-            Map.Entry<String, ISound> entry = queued.next();
+            Map.Entry<String, StfrMusicPlayback> entry = queued.next();
             String prefix = entry.getKey().substring(0, entry.getKey().indexOf(':') + 1);
             if (PLAYING.keySet().stream().anyMatch(active -> active.startsWith(prefix) && !isAccent(active)))
                 continue;
             PLAYING.put(entry.getKey(), entry.getValue());
-            mc.getSoundHandler().playSound(entry.getValue());
+            entry.getValue().play(mc.getSoundHandler());
             showTitle(mc, entry.getKey().substring(entry.getKey().indexOf(':') + 1));
             queued.remove();
         }

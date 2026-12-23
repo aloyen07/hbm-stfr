@@ -32,8 +32,7 @@ final class SimulatorMathChapter {
     void capture() {
         CoreMath snapshot = screen.sim.state.mathSnapshot();
         if (snapshot.components.isEmpty()) {
-            screen.message(
-                    screen.tr("Ядро пусто. Сначала запустите реактор.", "The core is empty. Start the reactor first."));
+            screen.message(screen.tr("the_core_is_empty_start_the_reactor"));
             return;
         }
         data = snapshot;
@@ -47,74 +46,39 @@ final class SimulatorMathChapter {
     void draw() {
         int page = screen.panel.mathPage;
         String[] headings = screen.navigation.mathHeadings();
-        screen.mid(screen.tr("§lМатематика ядра", "§lCore mathematics"), 23, 21, 192, INK);
+        screen.mid(screen.tr("lcore_mathematics"), 23, 21, 192, INK);
         screen.box(23, 35, 192, 1, LINE);
         screen.label("0" + (page + 1) + "   /   " + headings[page], 25, 42, 188, GOLD);
         switch (page) {
             case 0 -> {
-                screen.lines(
-                        screen.tr("В капсуле объём измеряют в mB. В ядре количество вещества измеряют в μ.",
-                                "Capsules hold a volume in mB. STFR counts the material in the core in units of μ."),
-                        25, 58, 188, 4, INK);
+                screen.lines(screen.tr("capsules_hold_a_volume_in_mb_stfr"), 25, 58, 188, 4, INK);
                 screen.formula("amount", 99);
-                screen.lines(
-                        screen.tr("V — объём впрыска. Коэффициент k показывает, сколько μ даёт один mB вещества i.",
-                                "V is the injected volume. The factor k gives the μ added by one mB of substance i."),
-                        25, 141, 188, 4, DIM);
-                screen.lines(
-                        screen.tr("Удвойте V справа. До начала реакций количество n тоже удвоится.",
-                                "Double V on the right. Before reactions, the amount n doubles too."),
-                        25, 188, 188, 4, CYAN);
+                screen.lines(screen.tr("v_is_the_injected_volume_the_factor"), 25, 141, 188, 4, DIM);
+                screen.lines(screen.tr("double_v_on_the_right_before_reactions"), 25, 188, 188, 4, CYAN);
             }
             case 1 -> {
-                screen.lines(
-                        screen.tr("Сложите количества всех веществ в ядре. В сумму входят и продукты реакции.",
-                                "Add up the amounts of all substances in the core, including reaction products."),
-                        25, 58, 188, 4, INK);
+                screen.lines(screen.tr("add_up_the_amounts_of_all_substances"), 25, 58, 188, 4, INK);
                 screen.formula("share", 99);
-                screen.lines(screen.tr(
-                        "N — общий запас в μ. Доля x показывает, какая часть смеси приходится на компонент i.",
-                        "N is the total in μ. The fraction x is the share of that total made up by substance i."), 25,
-                        141, 188, 4, DIM);
-                screen.lines(
-                        screen.tr(
-                                "Добавьте один компонент смеси. Его доля растёт всё медленнее, потому что растёт и N.",
-                                "Add one component of a mixture. Its share grows more slowly because N grows too."),
-                        25, 188, 188, 4, CYAN);
+                screen.lines(screen.tr("n_is_the_total_in_the_fraction"), 25, 141, 188, 4, DIM);
+                screen.lines(screen.tr("add_one_component_of_a_mixture_its"), 25, 188, 188, 4, CYAN);
             }
             case 2 -> {
-                screen.lines(
-                        screen.tr("Одинаковое количество разных веществ может давить на щит с разной силой.",
-                                "Equal amounts of different substances can exert different pressures on the shield."),
-                        25, 58, 188, 4, INK);
+                screen.lines(screen.tr("equal_amounts_of_different_substances_can_exert"), 25, 58, 188, 4, INK);
                 screen.formula("pressure", 99);
-                screen.lines(screen.tr("Вес w задаёт вклад в плотность ρ. Множитель 10 переводит сумму в шкалу STFR.",
-                        "Weight w sets the contribution to density ρ. The factor 10 converts it to STFR units."), 25,
-                        141, 188, 4, DIM);
-                screen.lines(
-                        screen.tr("Внешнее сжатие добавляет Pext. При нулевой добавке давление равно плотности.",
-                                "External compression adds Pext. With no extra compression, pressure equals density."),
-                        25, 188, 188, 4, CYAN);
+                screen.lines(screen.tr("weight_w_sets_the_contribution_to_density"), 25, 141, 188, 4, DIM);
+                screen.lines(screen.tr("external_compression_adds_pext_with_no_extra"), 25, 188, 188, 4, CYAN);
             }
             case 3 -> {
-                screen.lines(
-                        screen.tr(
-                                "Каждое вещество вносит вклад c на единицу μ. Для расчёта нагрева C берётся не ниже 1.",
-                                "Each substance contributes c per μ. The heating calculation uses a minimum C of 1."),
-                        25, 57, 188, 4, INK);
+                screen.lines(screen.tr("each_substance_contributes_c_per_the_heating"), 25, 57, 188, 4, INK);
                 screen.formula("capacity", 97);
                 screen.formula("heat", 134);
-                screen.lines(screen.tr(
-                        "При неизменном составе добавим тепло Q. Чем больше "
-                                + "C, тем меньше вырастет температура T в шкале STFR.",
-                        "Add net heat Q at fixed composition. A larger C gives a smaller rise in STFR temperature T."),
-                        25, 173, 188, 5, CYAN);
+                screen.lines(screen.tr("add_net_heat_q_at_fixed_composition"), 25, 173, 188, 5, CYAN);
             }
         }
         screen.button("<", 23, 229, 24, false, () -> turn(-1));
         screen.mid((page + 1) + " / 4", 49, 231, 46, INK);
         screen.button(">", 97, 229, 24, false, () -> turn(1));
-        screen.button(screen.tr("Оглавление", "Contents"), 124, 229, 91, false, () -> {
+        screen.button(screen.tr("contents"), 124, 229, 91, false, () -> {
             screen.panel.screen = 1;
             screen.offset = 0;
         });
@@ -138,8 +102,8 @@ final class SimulatorMathChapter {
                 curve[i] = data.calculate(part, limit * i / 180, heat);
         }
         String source = data.tick < 0
-                ? screen.tr("Пример   /   D + He4", "Example   /   D + He4")
-                : screen.tr("Снимок   /   ", "Snapshot   /   ") + num(data.tick / 20D) + " s";
+                ? screen.tr("example_d_he4")
+                : (screen.tr("snapshot") + "   ") + num(data.tick / 20D) + " " + screen.tr("s");
         screen.mid(source, 248, 21, 192, CYAN);
         screen.box(248, 35, 192, 1, LINE);
         screen.button("<", 248, 40, 21, false, () -> choose(component - 1));
@@ -165,9 +129,9 @@ final class SimulatorMathChapter {
         String calc = switch (page) {
             case 0 -> num(volume) + " × " + num(part.muPerMb) + " ≈ " + num(p.amount()) + " μ";
             case 1 -> p.total() == 0
-                    ? screen.tr("Смесь пуста", "Empty mixture")
+                    ? screen.tr("empty_mixture")
                     : num(p.amount()) + " / " + num(p.total()) + " ≈ " + num(p.share() * 100) + "%";
-            case 2 -> "ρ ≈ " + num(p.density()) + screen.tr("   из них ", "   incl. ") + num(p.contribution()) + " ("
+            case 2 -> "ρ ≈ " + num(p.density()) + ("   " + screen.tr("incl") + " ") + num(p.contribution()) + " ("
                     + part.symbol + ")";
             default -> "T  " + num(data.temperature) + "  →  " + num(p.temperature());
         };
@@ -181,22 +145,21 @@ final class SimulatorMathChapter {
                 heat = Math.min(1e9, heat * 2);
                 curve[0] = null;
             });
-            screen.button(screen.tr("Сброс", "Reset"), 370, 182, 70, false, () -> {
+            screen.button(screen.tr("reset"), 370, 182, 70, false, () -> {
                 heat = 10000;
                 fraction = .5;
                 curve[0] = null;
             });
         } else
-            screen.mid(screen.tr("Тяните точку. ПКМ — исходный объём.", "Drag the point. RMB resets volume."), 248, 184,
-                    192, DIM);
-        screen.button(screen.tr("Пример", "Example"), 248, 202, 66, data.tick < 0, () -> {
+            screen.mid(screen.tr("drag_the_point_rmb_resets_volume"), 248, 184, 192, DIM);
+        screen.button(screen.tr("example"), 248, 202, 66, data.tick < 0, () -> {
             data = CoreMath.example();
             choose(0);
         });
-        screen.button(screen.tr("Снимок ядра", "Take core snapshot"), 317, 202, 123, data.tick >= 0, this::capture);
-        screen.button(screen.tr("К пульту", "Station"), 248, 229, 89, false, () -> screen.go(screen.panel.page));
-        screen.button(screen.sim.paused ? screen.tr("Продолжить", "Resume") : screen.tr("Пауза", "Pause"), 340, 229,
-                100, !screen.sim.paused, screen::toggle);
+        screen.button(screen.tr("take_core_snapshot"), 317, 202, 123, data.tick >= 0, this::capture);
+        screen.button(screen.tr("station"), 248, 229, 89, false, () -> screen.go(screen.panel.page));
+        screen.button(screen.sim.paused ? screen.tr("resume") : screen.tr("pause"), 340, 229, 100, !screen.sim.paused,
+                screen::toggle);
     }
 
     private void plot(int page) {

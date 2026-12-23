@@ -114,8 +114,7 @@ final class StfrSelfDestructControl {
         if (!c.canAbortSelfDestruct())
             return false;
         c.stopMusic(w);
-        c.broadcast(w, "",
-                "The Fusion Reactor Self-Destruct Protocol Has Been Aborted By Facility" + " Administration.", 2);
+        c.broadcast(w, "message.hbmstfr.scene.self_aborted", 2);
         if (c.r.runState() == SELF_DESTRUCT) {
             StfrReactor.RunState previous = c.selfPreviousState;
             int ticks = c.selfPreviousTicks;

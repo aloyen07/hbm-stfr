@@ -1,6 +1,7 @@
 package fun.aloyenz.stfr.client.gui;
 
 import java.io.IOException;
+import java.util.Arrays;
 
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
@@ -9,6 +10,7 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.util.math.BlockPos;
 import org.lwjgl.input.Keyboard;
 
+import fun.aloyenz.stfr.logic.monitor.StfrMonitorLayouts;
 import fun.aloyenz.stfr.logic.monitor.StfrMonitorText;
 import fun.aloyenz.stfr.network.packet.StfrLogicPacket;
 import fun.aloyenz.stfr.network.packet.StfrMonitorTextPacket;
@@ -34,6 +36,8 @@ public final class GuiMonitorEditor extends GuiScreen {
     public GuiMonitorEditor(BlockPos pos, String[] saved) {
         this.pos = pos;
         this.saved = saved.clone();
+        for (int i = 0; i < this.saved.length; i++)
+            this.saved[i] = StfrMonitorLayouts.localize(saved[i], I18n::format);
     }
 
     @Override
@@ -119,7 +123,8 @@ public final class GuiMonitorEditor extends GuiScreen {
         String[] lines = new String[4];
         for (int i = 0; i < 4; i++)
             lines[i] = fields[i].getText();
-        StfrLogicPacket.CHANNEL.sendToServer(new StfrMonitorTextPacket(pos, lines));
+        if (!Arrays.equals(saved, lines))
+            StfrLogicPacket.CHANNEL.sendToServer(new StfrMonitorTextPacket(pos, lines));
         mc.displayGuiScreen(null);
     }
 

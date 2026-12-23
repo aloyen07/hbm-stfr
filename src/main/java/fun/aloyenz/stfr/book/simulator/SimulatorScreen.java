@@ -20,6 +20,7 @@ import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.resources.I18n;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import org.apache.logging.log4j.LogManager;
@@ -34,7 +35,7 @@ import fun.aloyenz.stfr.reactor.simulation.BookSimulation;
 import fun.aloyenz.stfr.reactor.simulation.BookTimeline;
 import fun.aloyenz.stfr.sound.STFRSounds;
 
-public final class SimulatorScreen extends SimulatorWidgets {
+public class SimulatorScreen extends SimulatorWidgets {
 
     private final SimulatorPreviews previews = new SimulatorPreviews(this);
     final SimulatorPhysicsChapter physicsChapter = new SimulatorPhysicsChapter(this);
@@ -71,7 +72,8 @@ public final class SimulatorScreen extends SimulatorWidgets {
     Map<String, Double> values;
     ReactorIllustration scene;
     Path root;
-    boolean ru, edit;
+    boolean edit;
+    SimulatorLessons lessons;
     private boolean preview;
     public void enablePreview() {
         preview = true;
@@ -95,24 +97,23 @@ public final class SimulatorScreen extends SimulatorWidgets {
         input.hold(action);
     }
 
-    String tr(String a, String b) {
-        return ru ? a : b;
+    String tr(String key, Object... args) {
+        return I18n.format("book.hbmstfr.simulator." + key, args);
     }
 
-    String[] words(String a, String b) {
-        return tr(a, b).split("\\|");
+    String[] words(String group, int count) {
+        String[] labels = new String[count];
+        for (int i = 0; i < count; i++)
+            labels[i] = tr(group + "." + i);
+        return labels;
     }
 
     private String[] titles() {
-        return words(
-                "Пуск и остановка|Регуляторы|Ядро|Удержание|Стабилизаторы|Корпус|Охлаждение|Состав "
-                        + "плазмы|Энергия|Графики|Журнал",
-                "Start and " + "stop|Regulators|Core|Containment|Stabilizers|Casing|Cooling|Plasma|Energy|Graphs|Log");
+        return words("list.start_and_stop_log", 11);
     }
 
     String phase() {
-        return words("Отключён|Блокировка люков|Рубильники|Запуск|В работе|Остановка|Произошла авария",
-                "Offline|Locking hatches|Breakers|Starting|Online|Stopping|An accident occurred")[s.phase.ordinal()];
+        return words("list.offline_an_accident_occurred", 7)[s.phase.ordinal()];
     }
 
     int count() {
@@ -146,7 +147,7 @@ public final class SimulatorScreen extends SimulatorWidgets {
         scale = Math.min(width / 508f, height / 280f);
         left = (width - 464 * scale) / 2;
         top = (height - 262 * scale) / 2;
-        ru = mc.getLanguageManager().getCurrentLanguage().getLanguageCode().startsWith("ru");
+        lessons = new SimulatorLessons(mc);
         if (panel != null)
             return;
         root = mc.gameDir.toPath().resolve("stfr-simulator");
@@ -167,7 +168,7 @@ public final class SimulatorScreen extends SimulatorWidgets {
 
     void failure(Exception e) {
         LogManager.getLogger("STFR").error("Local simulator file", e);
-        message(tr("Ошибка файла симулятора", "Simulator file error"));
+        message(tr("simulator_file_error"));
     }
 
     @Override
@@ -328,19 +329,18 @@ public final class SimulatorScreen extends SimulatorWidgets {
                         controls.factory();
                     else
                         editor.custom();
-                    button(tr("Оглавление", "Contents"), 248, 229, 61, false, () -> {
+                    button(tr("contents"), 248, 229, 61, false, () -> {
                         panel.screen = 1;
                         offset = 0;
                     });
-                    button(tr("Панели", "Panels"), 312, 229, 50, false, () -> {
+                    button(tr("panels"), 312, 229, 50, false, () -> {
                         openDrawer(6);
                         offset = panel.page / 11 * 11;
                     });
-                    button(panel.page < FACTORY
-                            ? tr("+ Страница", "+ Page")
-                            : edit ? tr("Готово", "Done") : tr("Изменить", "Edit"), 365, 229, 75, edit, () -> {
+                    button(panel.page < FACTORY ? tr("page") : edit ? tr("done") : tr("edit"), 365, 229, 75, edit,
+                            () -> {
                                 if (panel.page < FACTORY)
-                                    editor.addPage(new Page(tr("Мой пульт", "My panel")));
+                                    editor.addPage(new Page(tr("my_panel")));
                                 else {
                                     edit = !edit;
                                     selected = null;
@@ -441,7 +441,7 @@ public final class SimulatorScreen extends SimulatorWidgets {
             field = null;
             submit.accept(value);
         } catch (IllegalArgumentException ex) {
-            message(tr("Проверьте значение", "Check the value"));
+            message(tr("check_the_value"));
         }
     }
 

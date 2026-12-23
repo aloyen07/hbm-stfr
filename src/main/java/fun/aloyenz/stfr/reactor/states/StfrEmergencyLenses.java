@@ -96,8 +96,7 @@ final class StfrEmergencyLenses {
                             Integer.bitCount(mask)));
         if (!c.emitterInstructionSent && Integer.bitCount(mask) >= 5) {
             c.emitterInstructionSent = true;
-            c.broadcast(w, "", "Set KEY to ON and press SSTB to initiate REIGNITION.", 0,
-                    "message.hbmstfr.scene.reaction_loss.455");
+            c.broadcast(w, "message.hbmstfr.scene.reaction_loss.455", 0);
         }
         c.emitterMask = mask;
     }

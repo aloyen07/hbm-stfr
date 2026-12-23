@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Function;
 
 import net.minecraft.util.math.BlockPos;
@@ -73,6 +74,37 @@ final class NetworkTopologyTest {
         NetworkTopology nextTick = new NetworkTopology();
         assertNull(nextTick.resolve(origin.west(2), this::read));
         assertFalse(nextTick.resolve(origin, this::read).endpoints.contains(origin.west(2)));
+    }
+
+    @Test
+    void severedPanelKeepsItsOwnBreakerBankWithoutGainingReactorAccess() {
+        BlockPos port = origin.west(2);
+        BlockPos frame = origin.east();
+        layout.put(port, ENDPOINT);
+        layout.put(origin.west(), CABLE);
+        layout.put(origin, CABLE);
+        layout.put(frame, FRAME);
+        for (int i = 1; i <= 15; i++) {
+            layout.put(frame.east(i), CABLE);
+            layout.put(frame.east(i).up(), ENDPOINT);
+        }
+        assertEquals(17, topology.resolve(port, this::read).endpoints.size());
+        layout.remove(origin);
+        NetworkTopology split = new NetworkTopology();
+        assertEquals(Set.of(port), split.resolve(port, this::read).endpoints);
+        int closed = split.resolve(frame, this::read).endpoints.size() - 1;
+        UUID savedNetwork = UUID.randomUUID();
+        Snapshot panel = new Snapshot(1, closed, 0, null, "NO REACTOR PORT", false);
+        panel.networkId = savedNetwork;
+        assertEquals(15, panel.detachedPanelBreakers(savedNetwork));
+        assertEquals(0, panel.detachedPanelBreakers(UUID.randomUUID()));
+        assertEquals(0, panel.detachedPanelBreakers(null));
+        assertFalse(panel.statusAvailable());
+        Snapshot conflict = new Snapshot(1, closed, 2, null, "MULTIPLE REACTORS", false);
+        conflict.networkId = savedNetwork;
+        assertEquals(0, conflict.detachedPanelBreakers(savedNetwork));
+        layout.put(origin, CABLE);
+        assertEquals(17, new NetworkTopology().resolve(port, this::read).endpoints.size());
     }
 
     @Test

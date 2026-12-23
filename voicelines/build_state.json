@@ -485,10 +485,14 @@
   "en/scene.turbine_overheat.arc": "03966c822c57675078af20efec673b396dd02c5695050e5b0b5d0f9735ae8b8f",
   "ru/scene.turbine_overheat.lockout_120": "923df5ddd80e61f9565fd4b41ce1eb760e0604864ebe3143132a07c66284cdf6",
   "en/scene.turbine_overheat.lockout_120": "932074c7c7f6db837a208aa80529e38dd2a8c87220c8bc965508065d988d7a31",
-  "ru/scene.turbine_overheat.nominal": "c247ceae2fd5b9134d23175d80c4effdb25a2e8f56e237badf9a5b0da5ec4a57",
-  "en/scene.turbine_overheat.nominal": "7c355ea3b4969387901896fed691aa8a5a055e11ec99918d74b8ef5db3b4f18f",
+  "ru/scene.turbine_overheat.nominal": "04e36e9f128518bc5f2f13a0a579a19b91b7a3ca41354ecf7acd7005d8e70a28",
+  "en/scene.turbine_overheat.nominal": "d784eb0af224d34306cb474ff039093ea20269876aabb9a94c0f592099f5bd79",
   "ru/scene.turbine_overheat.relapse": "f9ae8707b61bb0ed1cc89761cb8aebe5e62d8052c851c0cbd728467199d59f00",
   "en/scene.turbine_overheat.relapse": "6a425e8fd08606747672e4c913f7716241f942ce16f0a6197e27cc4d3704a7dd",
   "ru/scene.turbine_overheat.vent": "e778333c96d008fb6ff2763b399f5e6b060f3ed968b37dc1b6dfc92275c1e266",
-  "en/scene.turbine_overheat.vent": "3a71c5670b93b8f6d19af2f0ba6dfae9dab13b6b759943445967bc0f5a07cba1"
+  "en/scene.turbine_overheat.vent": "3a71c5670b93b8f6d19af2f0ba6dfae9dab13b6b759943445967bc0f5a07cba1",
+  "en/scene.turbine_overheat.analysis": "2689b0698789a8df56d4904f865a69436ff1b8dad3f4e5c32353d4d42db02682",
+  "en/scene.turbine_overheat.emp": "98258f6b79b151a23b384a18e3788c7982b365b2a289a9fe31932aa70393ae34",
+  "ru/scene.turbine_overheat.analysis": "cf9cdf1ecd358b814db67b4b9f4f2c651a87c0726153e6e8617429f71db0a2b6",
+  "ru/scene.turbine_overheat.emp": "b6a7bba539988e29a2c504f31c1c50a7d7b1d043dda95e8b2fb5bced3f6dcc1e"
 }
