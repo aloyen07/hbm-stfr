@@ -1,5 +1,17 @@
 # HBM:STFR Changelog
 
+## 0.2.1-beta.1
+
+**English**
+
+- Fixed the Monitor Preset Wand failing to apply presets in the Java 8 build ([#7](https://github.com/aloyen07/hbm-stfr/issues/7)).
+- Monitors now repair affected saved layouts on load. Custom text is preserved.
+
+**Русский**
+
+- Исправлена ошибка, из-за которой палочка пресетов не применяла шаблоны к мониторам в сборке для Java 8 ([#7](https://github.com/aloyen07/hbm-stfr/issues/7)).
+- При загрузке мониторы восстанавливают повреждённые шаблоны. Пользовательские надписи сохраняются.
+
 ## 0.2.0-beta.1
 
 [English](#english) · [Русский](#русский)

@@ -5,6 +5,7 @@ import net.minecraft.util.math.BlockPos;
 
 import fun.aloyenz.stfr.logic.StfrMainframePower;
 import fun.aloyenz.stfr.logic.monitor.StfrMonitorDisplay;
+import fun.aloyenz.stfr.logic.monitor.StfrMonitorLayouts;
 import fun.aloyenz.stfr.logic.monitor.StfrMonitorText;
 import fun.aloyenz.stfr.logic.signal.StfrSignal;
 import fun.aloyenz.stfr.reactor.failure.StfrFailureEffects;
@@ -73,10 +74,10 @@ final class StfrLogicDevicePersistence {
         c.monitorDisplay = StfrMonitorDisplay.read(tag.getString("monitorDisplay"));
         c.monitorGraphics = tag.getCompoundTag("monitorGraphics");
         for (int i = 0; i < 4; i++)
-            c.monitorLines[i] = tag.getString("monitorLine" + i);
+            c.monitorLines[i] = StfrMonitorLayouts.restore(tag.getString("monitorLine" + i));
         for (int i = 0; i < 4; i++)
             c.templateLines[i] = tag.hasKey("templateLine" + i)
-                    ? tag.getString("templateLine" + i)
+                    ? StfrMonitorLayouts.restore(tag.getString("templateLine" + i))
                     : StfrMonitorText.DEFAULT[i];
         for (int i = 0; i < 4; i++)
             c.monitorColors[i] = tag.hasKey("monitorColor" + i) ? tag.getInteger("monitorColor" + i) : 0xF4F4F4;

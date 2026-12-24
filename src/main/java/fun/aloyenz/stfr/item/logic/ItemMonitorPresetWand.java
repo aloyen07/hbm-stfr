@@ -79,8 +79,11 @@ public final class ItemMonitorPresetWand extends Item {
             return EnumActionResult.PASS;
         if (!world.isRemote) {
             int preset = selected(stack);
-            if (!monitor.setMonitorText(StfrMonitorLayouts.lines(preset + 1)))
+            if (!monitor.setMonitorText(StfrMonitorLayouts.lines(preset + 1))) {
+                player.sendStatusMessage(
+                        new TextComponentTranslation("message.hbmstfr.preset.failed", presetName(preset)), true);
                 return EnumActionResult.FAIL;
+            }
             monitor.setMonitorDisplay(StfrMonitorDisplay.TEXT);
             player.sendStatusMessage(
                     new TextComponentTranslation("message.hbmstfr.preset.applied", preset + 1, presetName(preset)),

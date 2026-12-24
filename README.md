@@ -49,12 +49,12 @@ The port is under active development. Reactor behavior and balance may change be
 3. Put the HBM:STFR release JAR in the instance's `mods` folder. For multiplayer, install HBM:STFR and its required mods on both the client and server.
 4. Launch Minecraft and use the STFR creative tab or JEI to explore the available components.
 
-HBM:Space is optional. The current beta version is `0.2.0-beta.1`.
+HBM:Space is optional. The current beta version is `0.2.1-beta.1`.
 
 Choose one playable JAR from `build/libs/`:
 
-- **`hbmstfr-1.12.2-0.2.0-beta.1.jar`** — Java 8-compatible release.
-- **`hbmstfr-1.12.2-0.2.0-beta.1-java21.jar`** — native Java 21 release for modpacks
+- **`hbmstfr-1.12.2-0.2.1-beta.1.jar`** — Java 8-compatible release.
+- **`hbmstfr-1.12.2-0.2.1-beta.1-java21.jar`** — native Java 21 release for modpacks
   with a Java 21-compatible loader and dependencies.
 
 Both contain the complete mod and are reobfuscated for gameplay. Install only one.

@@ -1,4 +1,5 @@
 package fun.aloyenz.stfr.logic.monitor;
+
 import java.util.Arrays;
 import java.util.function.BiFunction;
 
@@ -8,6 +9,7 @@ public final class StfrMonitorLayouts {
     // Control characters cannot occur in user-entered lines. Keep the layout and its live
     // arguments together in the existing four NBT strings, even after server expansion.
     private static final String SEPARATOR = "\001";
+    private static final String BROKEN_SEPARATOR = "\002";
     private static final String[][] TOKENS = {{"$STATE", "$FUEL", "$CTEMP", "$STEAM"},
             {"", "$FUEL", "$FTYPE", "$FLEFT"}, {"", "$OFFSET", "$RPM", "$TURB"}, {"", "$RF", "$RR", "$RXHE"},
             {"", "$LASER", "$CTEMP", "$CAP"}, {"", "$VENT", "$PRESS", "$PROD"}, {"", "$PERM", "$CHE4", "$CASEHE4"},
@@ -30,10 +32,19 @@ public final class StfrMonitorLayouts {
         String[] lines = new String[StfrMonitorText.LINES];
         for (int i = 0; i < lines.length; i++) {
             String tokens = TOKENS[layout][i];
-            lines[i] = SEPARATOR + layout + "." + i
-                    + (tokens.isEmpty() ? "" : SEPARATOR + tokens.replace(" ", SEPARATOR));
+            // Keep U+0001 out of invokedynamic concat recipes. The Java 8 downgrader
+            // otherwise writes the recipe placeholder U+0002 into the saved layout.
+            StringBuilder line = new StringBuilder(SEPARATOR).append(layout).append('.').append(i);
+            if (!tokens.isEmpty())
+                line.append(SEPARATOR).append(tokens.replace(" ", SEPARATOR));
+            lines[i] = line.toString();
         }
         return lines;
+    }
+
+    /** Repair only the reserved prefix and delimiters written by the 0.2.0 Java 8 build. */
+    public static String restore(String line) {
+        return line.startsWith(BROKEN_SEPARATOR) ? line.replace(BROKEN_SEPARATOR, SEPARATOR) : line;
     }
 
     public static boolean builtIn(String[] lines) {

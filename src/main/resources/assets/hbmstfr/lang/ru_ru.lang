@@ -128,6 +128,7 @@ item.hbmstfr.monitor_preset_wand.preset.18=Охлаждение
 item.hbmstfr.monitor_preset_wand.preset.19=Целостность конструкции
 item.hbmstfr.monitor_preset_wand.preset.20=Запуск
 message.hbmstfr.preset.selected=[STFR] Пресет %s/%s: %s
+message.hbmstfr.preset.failed=[STFR] Не удалось применить пресет «%s».
 message.hbmstfr.preset.applied=[STFR] Применён пресет %s: %s
 tile.hbmstfr.logic_mainframe.name=Творческий Mainframe STFR
 tile.hbmstfr.logic_transmitter.name=Передатчик редстоун-сигнала STFR

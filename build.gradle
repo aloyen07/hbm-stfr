@@ -308,8 +308,22 @@ tasks.named('test') {
     outputs.dir(layout.buildDirectory.dir('workspace-trace'))
 }
 
+// Compile the small verifier once for both runtimes. The monitor code must come from the release JAR.
+def monitorVerifier = tasks.register('compileMonitorVerifier', JavaCompile) {
+    source = files('src/test/java/fun/aloyenz/stfr/logic/monitor/MonitorJarVerifier.java')
+    classpath = files(tasks.named('reobfJar', ReobfuscatedJar).flatMap { it.archiveFile })
+    destinationDirectory = layout.buildDirectory.dir('monitor-verifier')
+    options.release = 8
+}
+
 // Launch exactly the distributed artifact, with no Minecraft or development classpath.
 ['8':tasks.named('reobfJar'), '21':java21Release].each { version, archive ->
+    def monitors = tasks.register("verifyMonitorPresetsJava${version}", JavaExec) {
+        group = 'verification'
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(version as int) }
+        classpath = files(archive.flatMap { it.archiveFile }, monitorVerifier.flatMap { it.destinationDirectory })
+        mainClass = 'fun.aloyenz.stfr.logic.monitor.MonitorJarVerifier'
+    }
     def smoke = tasks.register("workspaceJava${version}", JavaExec) {
         group = 'verification'
         dependsOn archive
@@ -326,7 +340,7 @@ tasks.named('test') {
         mainClass = 'fun.aloyenz.stfr.ai.workspace.WorkspaceMain'
         args '--mode', 'replay', '--trace', layout.buildDirectory.file('workspace-trace/physics.bin').get().asFile
     }
-    tasks.named('check') { dependsOn smoke, replay }
+    tasks.named('check') { dependsOn smoke, replay, monitors }
 }
 
 // Small standalone Java 21 artifact for the training scripts, without game assets.
